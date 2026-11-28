@@ -14,9 +14,10 @@ Integrated tutorial: how the three layers of the Personal DX Stack work together
 
 | Layer | Repository | What it provides |
 |-------|-----------|-----------------|
-| **Infrastructure** | **agentic-workstation** | Machine provisioning, dotfiles, Herdr/tmux installer |
-| **Capability** | **agent-toolkit** | Skills, agents, MCP, loop/queue/memory/project CLIs |
-| **Workspace** | **agentic-harness** | Persistent workspace — memory, persona selections, context bundles, loops, job queues |
+| **L1 — Infrastructure** | **agentic-workstation** | Machine provisioning, dotfiles, LLM policy |
+| **L1.5 — Capability** | **agent-toolkit** (`v1.51.1+`) | Skills, agents, MCP, Goal v1/v2, blinded evals, native V CLI |
+| **Runtime** | **veasel** (`veasel-labs/veasel`) | Local V runtime: TUI (SolidJS + OpenTUI) and Desktop (Focus, optional World, Library) |
+| **L3 — Workspace** | **agentic-harness** | Persistent workspace: memory, persona bindings, packs, people, loops, goals |
 
 The harness is the **reference workspace** — it holds durable state and wires it via Toolkit CLIs. Toolkit ships the runtime; workstation provisions the machine.
 

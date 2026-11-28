@@ -10,7 +10,8 @@
 | Kind | Where | What it bundles | Loaded by |
 |------|-------|----------------|-----------|
 | **Workspace pack** | `packs/*.yaml` in this repo | Repos, IDs, conventions, LLM policy *for one client/project* | `agent-toolkit workspace load packs/<name>.yaml` |
-| **Toolkit pack** | `agent-toolkit` (Capability Layer) | Reusable skills, agents, prompts | `agent-toolkit` CLI / skill catalog |
+| **Solution pack** | `packs/` in `agent-toolkit` | Docs-only workflow guides | Human / agent reference |
+| **Marketplace plugin** | `veasel-labs/agent-toolkit` | Curated plugin manifests compiled from `agent-toolkit` | Veasel Library / plugin install |
 
 This document is about **workspace packs**. For Toolkit packs, see [agent-toolkit docs](https://github.com/ulises-jeremias/agent-toolkit).
 

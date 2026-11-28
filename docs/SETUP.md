@@ -8,7 +8,8 @@
 
 - Git
 - Bash or Zsh
-- AI tool: Muse Code (Meta), OpenCode (recommended), Claude Code, Gemini CLI, GitHub Copilot, or Cursor
+- `agent-toolkit` (`v1.51.1+`, native V CLI): install via Homebrew (`brew tap ulises-jeremias/homebrew-tap && brew install agent-toolkit`), Arch AUR (`yay -S agent-toolkit-bin`), GitHub Releases, or `uv tool install 'agent-toolkit-cli>=1.11.0'`
+- AI coding client: Veasel Code (recommended TUI + Desktop), OpenCode, Claude Code, Muse Code, Gemini CLI, GitHub Copilot, or Cursor
 
 ---
 
@@ -31,8 +32,8 @@ agent-toolkit project init
 # 5. Clone your repos
 agent-toolkit project clone owner/my-repo
 
-# 6. Open in your AI tool
-opencode        # or: claude / cursor / gemini
+# 6. Open in Veasel Code or your AI tool
+veasel          # or: opencode / claude / muse / cursor / gemini
 ```
 
 ---
@@ -175,7 +176,11 @@ agentic-harness/
 
 ## AI Tool Configuration
 
-### OpenCode (Recommended)
+### Veasel Code (Canonical Runtime)
+
+[Veasel Code](https://github.com/veasel-labs/veasel) runs both the TUI (SolidJS + OpenTUI) and Desktop (Focus, optional World, Library) against one local V backend. Point Veasel at your workspace directory or project, and discover Toolkit plugins via `veasel-labs/agent-toolkit` or `$VEASEL_PLUGIN_DIR`.
+
+### OpenCode
 
 OpenCode natively supports `AGENTS.md` and has a built-in skills system. No additional configuration needed — just open opencode in the workspace directory.
 

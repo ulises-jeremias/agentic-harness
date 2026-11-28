@@ -33,7 +33,7 @@ budget:
   max_runs_per_day: 96
   max_wall_seconds: 600
 
-verifier: agentic-workstation-code-reviewer
+verifier: agent-toolkit-code-reviewer
 
 request: |
   You are the PR babysitter for this repository.

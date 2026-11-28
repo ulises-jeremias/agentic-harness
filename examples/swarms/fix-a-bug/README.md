@@ -1,4 +1,6 @@
-# Example 1 — Pair: Fix a Bug (sanitized)
+# Example 1 — Pair: Fix a Bug (historical, sanitized)
+
+> **Historical Swarm v1 example:** `agent-toolkit swarm start` is retired (`feature_frozen`). Use [Veasel Code](https://github.com/veasel-labs/veasel) for new orchestration, and see [`docs/SWARMS.md`](../../../docs/SWARMS.md) for historical inspection commands.
 
 **Task:** Fix off-by-one in auth cache TTL.
 

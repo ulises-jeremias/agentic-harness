@@ -5,50 +5,52 @@
 <br>
 <br>
 
-[![Workspace](https://img.shields.io/badge/Workspace-Persistent-06b6d4?style=for-the-badge&labelColor=030712)](#personal-dx-stack)
+[![Workspace](https://img.shields.io/badge/Workspace-Persistent-06b6d4?style=for-the-badge&labelColor=030712)](#three-tier-ecosystem)
 [![Memory](https://img.shields.io/badge/Persistent-Memory-06b6d4?style=for-the-badge&labelColor=030712)](#key-concepts)
 [![Loops](https://img.shields.io/badge/Loop-Engineering-f472b6?style=for-the-badge&labelColor=030712)](#quick-start)
 [![CI](https://img.shields.io/github/actions/workflow/status/ulises-jeremias/agentic-harness/ci.yml?style=for-the-badge&label=CI&labelColor=030712&color=06b6d4)](https://github.com/ulises-jeremias/agentic-harness/actions/workflows/ci.yml)
 [![Discord](https://img.shields.io/discord/1527933660764831825?style=for-the-badge&label=Discord&logo=discord&logoColor=white&labelColor=030712)](https://discord.gg/bR5VyATgka)
 
-<h3>Persistent workspace for AI-assisted delivery — a reference implementation powered by agent-toolkit.</h3>
+<h3>Persistent workspace template and operational harness powered by agent-toolkit.</h3>
 
 <p>
-  <strong>agentic-harness</strong> is the persistent workspace layer of the personal Developer Experience stack:<br>
-  memory, personas, indexed repos, packs, queues, and feedback loops that keep AI work moving.<br>
-  All runtime CLIs come from <a href="https://github.com/ulises-jeremias/agent-toolkit">agent-toolkit</a> — this repo is the reference workspace, not a second engine.
+  <strong>agentic-harness</strong> is the L3 persistent workspace layer of the Three-Tier Ecosystem:<br>
+  projects, memory, personas, packs, people declarations, loops, goals, and effect-ownership rules.<br>
+  Portable capabilities and CLIs come from <a href="https://github.com/ulises-jeremias/agent-toolkit">agent-toolkit</a>;
+  interactive TUI and Desktop sessions run in <a href="https://github.com/veasel-labs/veasel">Veasel Code</a>.
 </p>
 
-[Quick Start](#quick-start) · [Key Concepts](#key-concepts) · [Architecture](#architecture) · [Docs](#docs) · [Personal DX Stack](#personal-dx-stack) · [Contributing](CONTRIBUTING.md)
+[Quick Start](#quick-start) · [Key Concepts](#key-concepts) · [Architecture](#architecture) · [Docs](#docs) · [Three-Tier Ecosystem](#three-tier-ecosystem) · [Contributing](CONTRIBUTING.md)
 
-Works with **Claude Code**, **Muse Code**, **opencode**, **Cursor**, **Gemini CLI**, and **GitHub Copilot**.
+Works with **Veasel Code**, **Claude Code**, **Muse Code**, **OpenCode**, **Cursor**, **Gemini CLI**, and **GitHub Copilot**.
 
 </div>
 
 ---
 
 > [!NOTE]
-> **Powered by [agent-toolkit](https://github.com/ulises-jeremias/agent-toolkit)** — the capability distribution layer of the personal DX stack.
+> **Powered by [agent-toolkit](https://github.com/ulises-jeremias/agent-toolkit) (`v1.51.1+`)** — the L1.5 portable capability layer and native V CLI.
 >
 > ```bash
-> uvx agent-toolkit-cli                          # one-shot, no install required
-> uv tool install agent-toolkit-cli              # permanent install
+> brew tap ulises-jeremias/homebrew-tap && brew install agent-toolkit   # Homebrew
+> yay -S agent-toolkit-bin                                             # Arch AUR (native V)
+> uv tool install 'agent-toolkit-cli>=1.11.0'                          # PyPI V-launcher
 > agent-toolkit workspace init --dir my-workspace
 > ```
 >
-> All workspace operations use `agent-toolkit` directly:
-> `agent-toolkit workspace context` · `agent-toolkit memory` · `agent-toolkit loop` · `agent-toolkit devcompanion` · `agent-toolkit project`
+> Workspace commands use `agent-toolkit` directly:
+> `agent-toolkit workspace context` · `agent-toolkit memory` · `agent-toolkit goal` · `agent-toolkit loop` · `agent-toolkit devcompanion` · `agent-toolkit project`
+>
+> For interactive coding sessions in a TUI or graphical app, use [Veasel Code](https://github.com/veasel-labs/veasel). The former Agent Toolkit Electron Desktop is retired.
 
 ---
 
-**agentic-harness** is the persistent workspace — the reference implementation that gives your AI durable memory, project context, persona-based guardrails, and loop orchestration across sessions. The runtime is **agent-toolkit**; this repo shows how to wire it.
-
-Think of it as the **workspace that makes your AI coding agents stateful**.
+**agentic-harness** is the canonical stateless workspace template and persistent operational harness. It stores durable state across sessions: indexed repositories, knowledge, persona bindings, client packs, Goal v1/v2 manifests, and loop configurations. **agent-toolkit** owns the portable capability catalog and CLI runtime. **Veasel Code** owns the local V execution runtime for TUI and Desktop sessions.
 
 ```text
-     Your AI Tool  ←→  agentic-harness  ←→  Your Repos
-                    (persistent workspace — memory, context,
-                     loops, personas, job queues — via agent-toolkit)
+  Veasel Code / AI Tool  <-->  agentic-harness (L3)  <-->  Your Repos
+                               (memory, packs, personas, people, loops, goals)
+                               powered by agent-toolkit (L1.5)
 ```
 
 ---
@@ -66,32 +68,36 @@ cd ~/.agentic-harness
 # 2. Index a repo
 agent-toolkit project clone owner/my-repo
 
-# 3. Start a daily issue triage loop (L1 = observe only, no writes)
-agent-toolkit loop init daily-triage
-agent-toolkit loop run daily-triage
+# 3. Validate a Goal v1/v2 manifest offline (optional)
+agent-toolkit goal recipes
+agent-toolkit goal validate goals/my-goal.yaml
 
-# 4. Review what the loop found
+# 4. Start a daily issue triage loop (L1 = observe only, no writes)
+agent-toolkit loop init daily-triage
+agent-toolkit loop run daily-triage --no-llm
+
+# 5. Review what the loop found
 cat loops/daily-triage/runs/*/report.md
 
-# 5. Check cost and status
+# 6. Check cost and status
 agent-toolkit loop status
 agent-toolkit loop audit daily-triage
 
-# 6. Open in your AI tool for interactive sessions
-muse            # or: claude / opencode / cursor / gemini
+# 7. Open in Veasel Code or your AI tool
+veasel          # or: claude / muse / opencode / cursor / gemini
 ```
 
-> **The loop runs autonomously between your sessions.** Wire it to a scheduler when you're ready to upgrade to L2 (PR-gated).
+> **Loops run between interactive sessions.** Review `loops/<name>/loop.yaml` before scheduling a mutating tier.
 
-See [docs/LOOPS.md](docs/LOOPS.md) for the full loop reference and anti-patterns.
+See [docs/LOOPS.md](docs/LOOPS.md) for loop definitions and safety boundaries.
 
 ### Workspace branch modes
 
 ```bash
-# Personal workspace (default) — creates branch: user-workspace/<username>
+# Personal workspace (default): creates branch user-workspace/<username>
 ./scripts/workspace-init.sh
 
-# Shared team workspace — creates branch: account-workspace/<name>
+# Shared team workspace: creates branch account-workspace/<name>
 ./scripts/workspace-init.sh --account-workspace=my-team
 ```
 
@@ -105,43 +111,42 @@ See [docs/LOOPS.md](docs/LOOPS.md) for the full loop reference and anti-patterns
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🔄 Persistent Workspace</h3>
-      <sub>This repo is the workspace — not the engine. <code>agent-toolkit</code> provides the CLIs; the harness provides the durable state (memory, packs, personas, loops) that survives across sessions.</sub>
+      <h3>Persistent Workspace</h3>
+      <sub>This repo holds durable workspace state: knowledge, packs, persona bindings, loops, and goal manifests. <code>agent-toolkit</code> provides the CLI and capabilities; Veasel Code runs interactive coding sessions.</sub>
     </td>
     <td width="50%" valign="top">
-      <h3>🧬 Ralph Loop</h3>
-      <sub>The four-stage cycle your AI runs in:</sub>
+      <h3>Ralph Loop</h3>
+      <sub>Four-stage feedback cycle:</sub>
       <br>
-      <code>Backing Specs → Context Engineering → Persistent Memory → Fix the Loop</code>
+      <code>Backing Specs -> Context Engineering -> Persistent Memory -> Fix the Loop</code>
       <br><br>
-      <sub>Each session, the AI reads <code>AGENTS.md</code> → checks <code>knowledge/</code> → works → saves discoveries. The loop improves itself over time.</sub>
+      <sub>Each session reads <code>AGENTS.md</code>, checks <code>knowledge/</code>, routes work, and records discoveries.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🎭 Personas</h3>
-      <sub>Personas constrain what the AI <em>does</em> in a session — not who it is. <code>personas/reviewer.md</code> means "analyze and report, no changes".</sub>
+      <h3>Goals and Effect Governance</h3>
+      <sub>Goal v1 and Goal v2 manifests declare repositories, tasks, acceptance criteria, and a <code>policy_ceiling</code> over 17 closed portable effects. Manifests state intent and ceiling; the runtime enforces actual permissions.</sub>
       <br><br>
-      <sub>Workspace selections from Toolkit's catalog:<br>
-      🛠️ <code>implementer</code> · 🔍 <code>reviewer</code> · 🔬 <code>researcher</code> · 🏗️ <code>architect</code> · ✍️ <code>writer</code> · 🐛 <code>debugger</code> · 🧪 <code>tester</code></sub>
+      <sub><code>agent-toolkit goal validate goal.yaml</code></sub>
     </td>
     <td width="50%" valign="top">
-      <h3>📦 Packs</h3>
-      <sub>Harness packs are <strong>context bundles</strong> (repos, IDs, conventions per client/project). Toolkit packs are reusable capabilities. See <a href="docs/PACKS.md">docs/PACKS.md</a>.</sub>
+      <h3>Work Routing and Evals</h3>
+      <sub>Toolkit <code>v1.51.1+</code> provides the unified <code>core/work</code> router, <code>quality/arena</code> cross-vendor bakeoffs, <code>forge/pr-ship</code> conflict-first PR shipping, and <code>run-blinded-eval.py</code> candidate-SHA receipts.</sub>
+      <br><br>
+      <sub><code>agent-toolkit inventory</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Personas and Packs</h3>
+      <sub>Personas in <code>personas/</code> bind work-mode constraints from Toolkit's catalog. Packs in <code>packs/</code> bundle per-client context. See <a href="docs/PERSONAS.md">docs/PERSONAS.md</a> and <a href="docs/PACKS.md">docs/PACKS.md</a>.</sub>
       <br><br>
       <sub><code>agent-toolkit workspace load packs/my-client.yaml</code></sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
-      <h3>⏳ DevCompanion Queue</h3>
-      <sub>Background job queue for async tasks — code reviews, refactors, CI fixes, investigations. Jobs run in a separate agent session and leave artifacts.</sub>
-      <br><br>
-      <sub><code>agent-toolkit devcompanion queue my-project --template code-review</code></sub>
-    </td>
-    <td width="50%" valign="top">
-      <h3>🧠 Persistent Memory</h3>
-      <sub>Your AI remembers across sessions. <code>knowledge/</code> stores processes, learnings, todos, and patterns — indexed, searchable, and version-controlled.</sub>
+      <h3>Persistent Memory and Queue</h3>
+      <sub><code>knowledge/</code> stores version-controlled learnings, processes, and todos. <code>agent-toolkit devcompanion</code> queues background tasks with artifact output.</sub>
       <br><br>
       <sub><code>agent-toolkit memory search "topic"</code></sub>
     </td>
@@ -150,31 +155,32 @@ See [docs/LOOPS.md](docs/LOOPS.md) for the full loop reference and anti-patterns
 
 ---
 
-## 📁 Structure
+## Structure
 
 ```text
 agentic-harness/
 ├── AGENTS.md              # AI orchestration instructions (main config)
-├── CLAUDE.md              # Symlink → AGENTS.md (opencode/Cursor)
-├── GEMINI.md              # Symlink → AGENTS.md (Gemini CLI)
+├── CLAUDE.md              # Symlink -> AGENTS.md (opencode/Cursor)
+├── GEMINI.md              # Symlink -> AGENTS.md (Gemini CLI)
 ├── bin/
-│   └── workspace-context  # Thin wrapper → agent-toolkit workspace context
+│   └── workspace-context  # Thin wrapper -> agent-toolkit workspace context
 ├── docs/                  # Guides, references, and methodology
 ├── knowledge/             # Persistent AI memory (learnings, todos, patterns)
 ├── personas/              # Workspace persona selections (from Toolkit catalog)
-├── people/                # Durable collaborators (one JSON per Person; roster stays empty until human review)
+├── people/                # Offline collaborator declarations (agent-toolkit/person@1)
 ├── packs/                 # Workspace context bundles per client/project
 ├── profiles/              # Session profiles: pack + persona + skills
 ├── schemas/               # JSON Schema validation for context surfaces
 ├── templates/
 │   ├── jobs/              # Job templates for agent-toolkit devcompanion
-│   └── loops/             # Loop templates (daily-triage, ci-sweeper, …)
+│   ├── loops/             # Loop templates (daily-triage, ci-sweeper, ...)
+│   └── people/            # Validated fictional Person examples
 ├── static/                # Banner and architecture diagrams
 ├── projects/              # Symlinks to repos (local, gitignored)
 └── repos/                 # Cloned repos (local, gitignored)
 ```
 
-Runtime CLIs come from **agent-toolkit**: `agent-toolkit workspace` · `memory` · `loop` · `devcompanion` · `project`.
+Runtime CLIs come from **agent-toolkit**: `agent-toolkit workspace` · `memory` · `goal` · `loop` · `devcompanion` · `project`.
 
 ---
 
@@ -192,89 +198,81 @@ Full component reference and Mermaid diagrams: [`docs/ARCHITECTURE.md`](docs/ARC
 
 | Guide | Description |
 |-------|-------------|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Component architecture and data flow |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Three-Tier Ecosystem, Veasel runtime boundary, and data flow |
 | [`docs/SETUP.md`](docs/SETUP.md) | Initial setup and AI tool configuration |
-| [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | The agentic harness philosophy (Stages 0–3) |
-| [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | Task routing and skill usage patterns |
-| [`docs/LOOPS.md`](docs/LOOPS.md) | Loop engineering reference and anti-patterns |
-| [`docs/PERSONAS.md`](docs/PERSONAS.md) | Work mode personas lifecycle |
-| [`docs/PACKS.md`](docs/PACKS.md) | Workspace context bundles (vs Toolkit capability packs) |
+| [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Discipline stages (0-3), Goal v1/v2, and loop tiers |
+| [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | Task routing (`core/work`, `quality/arena`, `forge/pr-ship`) |
+| [`docs/LOOPS.md`](docs/LOOPS.md) | Loop definitions (`loop.yaml`), tiers, and safety gates |
+| [`docs/LOOP_CLI.md`](docs/LOOP_CLI.md) | Loop CLI quick reference |
+| [`docs/PERSONAS.md`](docs/PERSONAS.md) | Persona catalog and lifecycle (workspace selections) |
+| [`docs/PACKS.md`](docs/PACKS.md) | Workspace context bundles (vs Toolkit packs) |
 | [`docs/PROJECTS.md`](docs/PROJECTS.md) | Managing repos and symlinks |
 | [`docs/DEVCOMPANION.md`](docs/DEVCOMPANION.md) | Background job queue guide |
-| [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) | Knowledge base usage |
-| [`docs/PERSONAS.md`](docs/PERSONAS.md) | Persona catalog and lifecycle (workspace selections) |
-| [`docs/PEOPLE.md`](docs/PEOPLE.md) | Durable People (identity model, schema rules, gaps) |
+| [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) | Knowledge base usage and memory CLI |
+| [`docs/PEOPLE.md`](docs/PEOPLE.md) | Offline People declarations and legacy Desktop migration boundary |
+| [`docs/SWARMS.md`](docs/SWARMS.md) | Retired Swarm v1 preservation notice and Veasel migration |
+| [`docs/SCHEMAS.md`](docs/SCHEMAS.md) | Context schemas and Goal v1/v2 schema references |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | Credential isolation, effect ownership, and loop hard gates |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to extend and contribute |
 
 ---
 
-## Personal DX Stack
+## Three-Tier Ecosystem
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <strong>Infrastructure Layer</strong><br>
-      <sub>Machine provisioning — chezmoi, shell, packages, and day-to-day ergonomics. The baseline your other layers run on.</sub>
-      <br><br>
-      <a href="https://github.com/ulises-jeremias/dotfiles"><code>ulises-jeremias/dotfiles</code></a>
-      · <a href="https://github.com/ulises-jeremias/agentic-workstation"><code>agentic-workstation</code></a>
-    </td>
-    <td width="34%" valign="top">
-      <strong>Capability Layer</strong><br>
-      <sub>Reusable capabilities — skills, agents, loop/queue CLIs, profiles, MCP. Ships the runtime that workspaces consume.</sub>
-      <br><br>
-      <a href="https://github.com/ulises-jeremias/agent-toolkit"><code>agent-toolkit</code></a>
-    </td>
-    <td width="33%" valign="top">
-      <strong>Workspace Layer</strong><br>
-      <sub><strong>agentic-harness</strong> — the persistent reference workspace: memory, indexed repos, persona selections, context bundles, and loop state.</sub>
-      <br><br>
-      <a href="https://github.com/ulises-jeremias/agentic-harness"><code>agentic-harness</code></a>
-    </td>
-  </tr>
-</table>
+| Layer / Component | Repository | Role |
+|-------------------|------------|------|
+| **L1 (Workstation)** | [`ulises-jeremias/agentic-workstation`](https://github.com/ulises-jeremias/agentic-workstation) | Machine provisioning: chezmoi, shell, packages, LLM policy, dotfiles |
+| **L1.5 (Toolkit)** | [`ulises-jeremias/agent-toolkit`](https://github.com/ulises-jeremias/agent-toolkit) | Portable skills, agent definitions, MCP templates, packs, loops, Goal v1/v2 schemas, blinded evals, and native V CLI (`v1.51.1+`) |
+| **Runtime (Veasel)** | [`veasel-labs/veasel`](https://github.com/veasel-labs/veasel) | Canonical local V runtime: TUI (SolidJS + OpenTUI) and Desktop (Focus, optional World, Library) |
+| **Marketplace** | [`veasel-labs/agent-toolkit`](https://github.com/veasel-labs/agent-toolkit) | Official curated plugin catalog (manifests and provenance only, no separate runtime) |
+| **L3 (Workspace)** | [`ulises-jeremias/agentic-harness`](https://github.com/ulises-jeremias/agentic-harness) | Persistent reference workspace (`my-ai-workspace` pattern): projects, knowledge, personas, packs, people, loops, goals |
 
-Together, these layers form a personal workspace system that optimizes setup, context switching, AI-assisted delivery, and daily workflow automation. The harness is the **reference workspace** — clone it, make it yours.
+Agent Toolkit Desktop (`apps/desktop/`) and Swarm v1 execution (`swarm start`, `swarm init`) are retired. Interactive sessions run in Veasel Code; workspace automation and portable validation run through the native `agent-toolkit` V CLI.
 
 ---
 
-## ✅ Validation
+## Validation
 
 ```bash
-# Verify setup
-agent-toolkit project list          # shows indexed repos
-agent-toolkit memory todo         # shows pending items
-agent-toolkit workspace context     # session state snapshot
+# Verify workspace contracts
+bash scripts/stamp-agents.sh --check
+bash scripts/validate-context.sh
+python3 scripts/validate-people.py --workspace .
 
-# Queue a test job
+# Verify CLI state
+agent-toolkit project list
+agent-toolkit memory todo
+agent-toolkit workspace context
+agent-toolkit goal recipes
+
+# Queue a test job (skeleton mode, no LLM)
 agent-toolkit devcompanion queue my-project --template code-review
 agent-toolkit devcompanion run-once --no-llm
 ```
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 | Issue | Fix |
 |-------|-----|
-| `agent-toolkit project: command not found` | Run `chmod +x ./bin/*` and ensure `agent-toolkit` is installed |
-| DevCompanion: "No LLM provider" | Set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` |
+| `agent-toolkit: command not found` | Install the native V CLI via Homebrew, AUR (`agent-toolkit-bin`), GitHub Releases, or `uv tool install 'agent-toolkit-cli>=1.11.0'` |
+| `agent-toolkit swarm start` fails with `feature_frozen` | Swarm v1 execution is retired; use [Veasel Code](https://github.com/veasel-labs/veasel) for new orchestration |
+| DevCompanion: "No LLM provider" | Set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, or use `--no-llm` |
 | Pending jobs stuck | Run `agent-toolkit devcompanion status` |
-| Skills not loading | Check your AI tool's skill pack configuration |
+| Skills not loading | Check `agent-toolkit inventory` and your tool or Veasel plugin configuration |
 
 ---
 
 <div align="center">
 
-**⭐ Star this repo** if you use it — it helps others discover it.
+**Star this repo** if you use it.
 
 [Report a bug](https://github.com/ulises-jeremias/agentic-harness/issues/new) · [Request a feature](https://github.com/ulises-jeremias/agentic-harness/issues/new)
 
-<sub>Built with ❤️ for AI-assisted software delivery</sub>
-
 </div>
 
-## 👥 Contributors
+## Contributors
 
 <a href="https://github.com/ulises-jeremias/agentic-harness/contributors">
   <img alt="Contributors" src="https://contrib.rocks/image?repo=ulises-jeremias/agentic-harness"/>

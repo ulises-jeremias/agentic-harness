@@ -8,130 +8,219 @@
 ## `agent-toolkit memory`
 
 ```text
-
-agent-toolkit memory — Manage assistant knowledge base
+memory — Persistent knowledge base management.
 
 Usage:
-  agent-toolkit memory add --type <type> [--from-skill <name>] [--tags a,b,c] <content>
-                                                  Add new entry (with optional origin tracking)
-   agent-toolkit memory search [--tag T] [--project P] [--since YYYY-MM-DD]
-                    [--min-confidence low|med|high] [--semantic] <query>
-                                                    Search knowledge base (with filters)
-  agent-toolkit memory index build                              Build semantic index
-  agent-toolkit memory list [type]                   List entries by type
-  agent-toolkit memory todo                          Show pending todos
-  agent-toolkit memory review                        Review key items (session start)
-  agent-toolkit memory review --stale                Review stale entries (interactive batch)
-  agent-toolkit memory review --stale --auto-renew   Auto-extend all stale entries by 1 year
-  agent-toolkit memory review --stale --delete       Delete stale entries (use FORCE=1 to execute)
-  agent-toolkit memory inject                        Output context block for injection
-  agent-toolkit memory help                          Show this help
+    agent-toolkit memory <subcommand> [args]
+
+Subcommands:
+    add --type <type> [--title TITLE] [--workspace PATH] "content"
+                       Add a learning, process, or todo entry
+    search "query"     Case-insensitive search across all knowledge files
+    inject             Output full knowledge base for AI session injection
+    review [--fix] [--stale-after N]
+                       Detect duplicates, stale/orphan refs, and contradictions
+    todo [--done]       List unchecked todos (--done includes completed)
 
 Types for add:
-  skill      New skill or tool discovery
-  process    Process pattern (workflow, tool usage)
-  learning   General session learning
-  todo       Pending item to follow up
+    learning   Factual session learning (knowledge/learnings/general.md)
+    process    How-to procedure (knowledge/processes/<topic>.md)
+    todo       Follow-up item (knowledge/todos/pending.md)
 
-Add flags:
-  --from-skill <name>   Origin skill name (for cross-repo traceability)
-  --tags a,b,c          Comma-separated tags (applied to frontmatter for skill type)
-
-Examples:
-  agent-toolkit memory add --type learning "Always run tests before committing"
-  agent-toolkit memory add --type skill --from-skill dots-harness-knowledge-sync --tags jira,workflow "New workflow pattern"
-  agent-toolkit memory add --type todo "Investigate slow query in reports endpoint"
-  agent-toolkit memory search "deploy"
-  agent-toolkit memory list
-  agent-toolkit memory inject   # paste output at end of session
-
+Options:
+    --workspace PATH   Override workspace root
+    --json             Structured CommandResult JSON
+    --help             Show this help message
 ```
 
 ## `agent-toolkit devcompanion`
 
 ```text
-
-agent-toolkit devcompanion — standalone background job queue for AI Workspace
+agent-toolkit devcompanion — background job queue for AI Workspace
 
 Usage:
-  agent-toolkit devcompanion queue <project> [options]   Queue a job for an indexed project
+  agent-toolkit devcompanion queue <project> [options]   Queue a job
   agent-toolkit devcompanion run-once [--no-llm]         Run oldest pending job
-  agent-toolkit devcompanion status                      Show queue state and indexed projects
-  agent-toolkit devcompanion sync-todos                  Regenerate knowledge/todos/pending.md from queue
-  agent-toolkit devcompanion done <job-id>               Move a job to done
-  agent-toolkit devcompanion templates                   List available job templates
-  agent-toolkit devcompanion projects                    List indexed projects
-  agent-toolkit devcompanion help                        Show this help
+  agent-toolkit devcompanion status                      Show all jobs
+  agent-toolkit devcompanion done <job-id>               Mark a job as done
+  agent-toolkit devcompanion sync-todos                  Sync todos from plan.md files
+  agent-toolkit devcompanion llm-status                  Report LLM allowlist/provider
 
-queue options:
-  --template <name>    Use a predefined job template
-  --request "..."      Custom request (required if no --template)
-  --id <id>            Custom job ID (default: <project>-<timestamp>)
-  --no-llm             Skip LLM, generate skeleton plan only
+Queue options:
+  --template NAME    Job template from templates/jobs/ directory
+  --request "..."    Custom request string (required if no --template)
+  --id ID            Custom job ID (default: <project>-<timestamp>)
 
-Queue path:
-  /home/ulisesjcf/.local/share/agentic-harness/dev-companion/queue
-  (override with HARNESS_DC_HOME env var)
+Workspace detection:
+  AGENT_TOOLKIT_WORKSPACE env var, or walk up from CWD looking for .devcompanion/
+
+Queue mode:
+  workspace (.json files)
+  HARNESS_RUNNER_DIR or HARNESS_DC_HOME or HARNESS_DIR → harness queue under ~/.local/share/agentic-harness/dev-companion
+
+Queue location:
+  ~/.devcompanion/queue
+
+Runs location:
+  ~/.devcompanion/runs
 
 Examples:
   agent-toolkit devcompanion queue my-api --template code-review
-  agent-toolkit devcompanion queue my-api --template investigate --request "slow response on /users"
   agent-toolkit devcompanion queue my-api --request "add pagination to GET /users"
   agent-toolkit devcompanion run-once
-  agent-toolkit devcompanion run-once --no-llm    # skeleton plan, no LLM needed
+  agent-toolkit devcompanion run-once --no-llm
   agent-toolkit devcompanion status
-  agent-toolkit devcompanion done my-api-20260406-120000
+  agent-toolkit devcompanion done my-api-20260804-120000
+  agent-toolkit devcompanion sync-todos
+  agent-toolkit devcompanion llm-status
 
-Workflow:
-  1. agent-toolkit devcompanion queue <project> --template <template>
-  2. agent-toolkit devcompanion run-once            (or: let a background worker pick it up)
-  3. Show the generated plan.md artifact to the user
-  4. agent-toolkit devcompanion done <job-id>
-
-Docs:
-  docs/DEVCOMPANION.md
-
+Alias:
+  agent-toolkit dc <subcommand>
 ```
 
 ## `agent-toolkit project`
 
 ```text
-agent-toolkit project - Simple clone + symlink manager
+project — Project clone and symlink management.
 
 Usage:
-  agent-toolkit project init               # Initialize workspace directories
-  agent-toolkit project clone <org/repo>  # Clone repo + create symlink
-  agent-toolkit project add <path>       # Add symlink for existing repo
-  agent-toolkit project remove <repo>     # Remove symlink (keeps repo)
-  agent-toolkit project list              # List all symlinks
-  agent-toolkit project scan              # Scan repos and symlinks
-  agent-toolkit project help             # Show this help
+    agent-toolkit project <subcommand> [args]
 
-Examples:
-  agent-toolkit project init
-  agent-toolkit project clone owner/my-project
-  agent-toolkit project clone owner/my-other-project
-  agent-toolkit project list
+Subcommands:
+    init [--workspace PATH]               Create repos/ and projects/ scaffolding
+    clone owner/repo [--ssh] [--workspace PATH]   Clone a GitHub repo and create a symlink
+    list [--workspace PATH]               List all symlinked projects
+    add <path> [--workspace PATH]         Symlink an already-cloned repo
+    remove <name> [--workspace PATH]      Remove symlink (keeps the actual repo)
+    scan [--workspace PATH]               Check project/repo consistency
 
-Notes:
-  - No aliases - symlinks use the repo name directly
-  - ./repos/ and ./projects/ are gitignored
+Structure:
+    <workspace>/repos/github.com/<owner>/<repo>/   (gitignored)
+    <workspace>/projects/<repo> -> ../repos/...    (gitignored)
+
+Options:
+    --help    Show this help message
 ```
 
 ## `agent-toolkit workspace`
 
 ```text
-agent-toolkit workspace — AI Workspace session state snapshot
+workspace — AI workspace scaffolding, session context, and persona management.
 
 Usage:
-  agent-toolkit workspace                         Print session context snapshot
-  agent-toolkit workspace snapshot                Same as above
-  agent-toolkit workspace load packs/<pack>.yaml  Load a context pack
-  agent-toolkit workspace personas                List available personas
-  agent-toolkit workspace use-persona <name>      Activate a persona
+    agent-toolkit workspace <subcommand> [args]
 
-Examples:
-  agent-toolkit workspace
-  agent-toolkit workspace load packs/my-client.yaml
-  agent-toolkit workspace use-persona reviewer
+Subcommands:
+    init [--dir PATH] [--name NAME]        Scaffold a new harness workspace
+    context [--workspace PATH]             Output a session state snapshot
+    sync [--workspace PATH]                Sync loop escalations into todos
+    use-persona <name>                     Activate a work mode persona
+    handoff <name>                         Transition to another persona (validates rules)
+    history [count]                        Show recent persona transitions
+    personas                               List available personas
+    load <pack.yaml>                       Load a context pack
+    load --profile <name>                  Load a composable profile (pack + persona)
+    profiles                               List available profiles
+    validate [surface]                     Validate workspace schema integrity
+    budget [--pack NAME] [--profile NAME]  Analyze context footprint
+    budget --json [--pack NAME] [--profile NAME]  Machine-readable output
+
+Options:
+    --help    Show this help message
+```
+
+## `agent-toolkit workspace context`
+
+```text
+workspace — AI workspace scaffolding, session context, and persona management.
+
+Usage:
+    agent-toolkit workspace <subcommand> [args]
+
+Subcommands:
+    init [--dir PATH] [--name NAME]        Scaffold a new harness workspace
+    context [--workspace PATH]             Output a session state snapshot
+    sync [--workspace PATH]                Sync loop escalations into todos
+    use-persona <name>                     Activate a work mode persona
+    handoff <name>                         Transition to another persona (validates rules)
+    history [count]                        Show recent persona transitions
+    personas                               List available personas
+    load <pack.yaml>                       Load a context pack
+    load --profile <name>                  Load a composable profile (pack + persona)
+    profiles                               List available profiles
+    validate [surface]                     Validate workspace schema integrity
+    budget [--pack NAME] [--profile NAME]  Analyze context footprint
+    budget --json [--pack NAME] [--profile NAME]  Machine-readable output
+
+Options:
+    --help    Show this help message
+```
+
+## `agent-toolkit loop`
+
+```text
+loop — Loop engineering CLI (REDESIGN: process-per-run supervisor, ADR-020).
+
+Usage:
+    agent-toolkit loop init <pattern> [--name NAME]
+    agent-toolkit loop run <loop> [--force] [--runner NAME] [--model MODEL] [--no-llm] [--quiet] [--pack PATH]
+    agent-toolkit loop list
+    agent-toolkit loop status [loop]
+    agent-toolkit loop audit [loop]
+    agent-toolkit loop cost <loop>
+    agent-toolkit loop schedule <loop> [--dry-run] [--cron EXPR] [--platform PLATFORM] [--list] [--remove] [--runner NAME] [--no-llm]
+    agent-toolkit loop sync [--platform PLATFORM] [--dry-run]
+    agent-toolkit loop templates
+    agent-toolkit loop help
+
+loop run options:
+    --force       Bypass max_runs_per_day only (not wall/token budgets)
+    --quiet       Suppress live runner output
+    --pack PATH   Apply loop overrides from pack YAML
+    --workspace PATH  Workspace root override
+    --runner NAME auto|skeleton|claude|opencode|codex|cursor|copilot|muse|pi (LLM runners need the CLI on PATH; cursor probes cursor-agent→agent→cursor; cursor-agent, github-copilot, openai-codex, muse-code are aliases; unknown or missing runners fail closed to skeleton; AGENT_TOOLKIT_LOOP_RUNNER also works)
+    --model MODEL model passed to the runner (AGENT_TOOLKIT_LOOP_MODEL also works)
+    --no-llm      Alias for --runner skeleton (no network)
+    --platform PLATFORM  Schedule platform: local (default, systemd/launchd) | github-actions
+    --json        Structured CommandResult JSON
+
+Concurrency: one OS process per iteration via ProcessService; no Python threads / no `go` workers.
+Schedule: systemd/launchd on Unix (local); GitHub Actions via --platform github-actions; not supported on Windows for local.
+```
+
+## `agent-toolkit goal`
+
+```text
+Portable goal v1
+
+Usage: agent-toolkit goal (validate|export|plan) <goal.yaml>
+       agent-toolkit goal recipes
+
+All commands are offline. Export emits the full JSON manifest accepted by Veasel. This contract does not execute tasks or create external effects. See docs/GOALS.md.```
+
+## `workspace-context`
+
+```text
+workspace — AI workspace scaffolding, session context, and persona management.
+
+Usage:
+    agent-toolkit workspace <subcommand> [args]
+
+Subcommands:
+    init [--dir PATH] [--name NAME]        Scaffold a new harness workspace
+    context [--workspace PATH]             Output a session state snapshot
+    sync [--workspace PATH]                Sync loop escalations into todos
+    use-persona <name>                     Activate a work mode persona
+    handoff <name>                         Transition to another persona (validates rules)
+    history [count]                        Show recent persona transitions
+    personas                               List available personas
+    load <pack.yaml>                       Load a context pack
+    load --profile <name>                  Load a composable profile (pack + persona)
+    profiles                               List available profiles
+    validate [surface]                     Validate workspace schema integrity
+    budget [--pack NAME] [--profile NAME]  Analyze context footprint
+    budget --json [--pack NAME] [--profile NAME]  Machine-readable output
+
+Options:
+    --help    Show this help message
 ```

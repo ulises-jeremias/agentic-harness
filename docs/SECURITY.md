@@ -1,6 +1,6 @@
 # Security Model — agentic-harness
 
-> How the harness handles secrets, credentials, and sensitive context across all layers.
+> How the harness handles credentials, Goal v2 effect ownership, persona guardrails, and loop safety gates.
 
 ---
 
@@ -8,220 +8,157 @@
 
 ### Environment variables
 
-API keys and tokens are stored in `~/.config/agentic-workstation/env.d/<client>.env` and loaded via `dots-loadenv` (from agentic-workstation). These files are:
+API keys and tokens live in `~/.config/agentic-workstation/env.d/<client>.env` and load via `dots-loadenv` (from `agentic-workstation`). These files are:
 
-- **Outside the harness repository** — never git-tracked
-- **Sourced at session start** — loaded into shell environment only
-- **Per-client** — isolated per engagement to prevent cross-contamination
+- **Outside the harness repository**: never git-tracked
+- **Sourced per session**: loaded into the shell environment only
+- **Per-client**: isolated per engagement to prevent cross-contamination
 
 Example env file (`~/.config/agentic-workstation/env.d/acme.env`):
 
 ```bash
-
 export ANTHROPIC_API_KEY="sk-ant-..."
 export JIRA_API_TOKEN="..."
 export JIRA_EMAIL="dev@acme.com"
 export JIRA_URL="https://acme.atlassian.net"
-
 ```
+
+In **Veasel Code**, provider keys are stored in the OS keychain (Linux Secret Service, macOS Keychain, Windows Credential Manager) or via explicit headless opt-in (`VEASEL_SECRET_STORE=file`); never commit keys into workspace files.
 
 ### `.gitignore` protections
 
-The harness `.gitignore` prevents accidental credential commits:
+The harness `.gitignore` blocks accidental credential commits:
 
 | Pattern | Protects |
 |---------|----------|
 | `.env` / `.env.*` | Local environment files |
 | `env.d/` | Agentic-workstation env directory |
-| `*.log` / `*.tmp` | Temporary files that may contain session data |
-| `repos/` / `projects/` | Cloned repositories (may contain their own secrets) |
+| `*.log` / `*.tmp` | Temporary logs and session output |
+| `repos/` / `projects/` | Cloned repositories |
 | `*.key` / `*.pem` / `*.p12` | Private keys and certificates |
-| `credentials*` | Any file with "credentials" in the name |
+| `credentials*` | Credential files |
 
 ### Credential boundaries
 
-Never reference credentials in:
-
-- `knowledge/` entries — the AI may repeat them
-- `packs/*.yaml` — packs may be shared between environments
-- `personas/*.md` — personas are loaded into AI context
-- Job descriptions passed to `devcompanion queue`
-
-Always use environment variable names (e.g., `$JIRA_API_TOKEN`) in context files.
+Never store literal credentials in `knowledge/`, `packs/*.yaml`, `personas/*.md`, `people/*.json`, `goals/*.yaml`, or `devcompanion` job descriptions. Reference environment variable names (such as `$JIRA_API_TOKEN`) instead.
 
 ---
 
 ## Knowledge Hygiene
-
-### What belongs in knowledge/
 
 | Safe to store | Avoid storing |
 |---------------|---------------|
 | Code patterns and conventions | API keys and tokens |
 | Process workflows | Password hashes or secrets |
 | Bug workarounds and gotchas | Personal identifiable information (PII) |
-| Tool configuration preferences | Proprietary business logic (without client approval) |
-| Project-specific naming rules | Internal URLs with credentials in query strings |
+| Tool configuration preferences | Proprietary client business logic |
+| Project naming rules | URLs with embedded credentials |
 
-### Knowledge review checklist
+---
 
-Before committing knowledge entries, verify:
+## Goal v2 Effect-Ownership Governance
 
-- [ ] Contains no credentials, tokens, or API keys
-- [ ] Contains no PII (names, emails, phone numbers from client systems)
-- [ ] References environment variables, not literal secrets
-- [ ] Describes patterns, not proprietary algorithms
-- [ ] Would be safe to share with a new team member
+Goal v2 manifests (`schemas/goal-v2.schema.json` in `agent-toolkit`) separate **intent declaration** from **runtime authorization**:
+
+- Each task declares `requested_effects` and the Goal declares a top-level `policy_ceiling` over 17 closed portable effects:
+  `repository.read`, `repository.write`, `process.execute`, `network.access`, `git.commit`, `git.push`, `github.read`, `github.issue.create`, `github.issue.update`, `github.pr.create`, `github.pr.update`, `github.comment.create`, `github.label.set`, `github.assign`, `github.close`, `github.merge`, `release.publish`.
+- Every task must include `repository.read`, and every requested effect must be in `policy_ceiling`.
+- **Declarations do not grant permissions.** A runtime must intersect the task request with `policy_ceiling` and its own enforced policy, and may deny any effect.
+- `process.execute` is never permission for arbitrary shell execution. The runtime (such as Veasel's fail-closed Bubblewrap, Seatbelt, or AppContainer shell sandboxing and per-call approval) enforces separate command policy, isolation, and resource limits.
+- Verification receipts (`goal-evidence-v1`) bind to a specific `candidate_sha` and declare `evidence_mode` (`fixture`, `hermetic`, or `real`). `fixture` evidence never counts as proof of a real or hermetic run.
 
 ---
 
 ## Persona Guardrails
 
-Personas constrain what the AI can do. Each persona declares:
+Personas constrain what an agent session does through `allow`, `deny`, `output_format`, and `handoffs` in `personas/*.md`:
 
-```yaml
-
-allow:
-
-  - read_files
-  - search_code
-deny:
-
-  - execute_commands
-  - write_files
-  - network_access
-handoff:
-  trigger: "when task requires implementation"
-  target: "implementer"
-
-```
-
-### How guardrails prevent data exposure
-
-| Persona | Read files | Execute commands | Write files | API calls |
-|----------|-----------|-----------------|-------------|-----------|
-| Researcher | Yes | No | No | No |
-| Reviewer | Yes | No | No | No |
-| Implementer | Yes | Yes | Yes | Limited |
-| Architect | Yes | No | Yes (docs only) | No |
-
-The `researcher` and `reviewer` personas have **no execution capability** — they cannot run commands that might leak data or make destructive changes.
+| Persona | Write files | Run commands | Commit / PR | Purpose |
+|---------|-------------|--------------|-------------|---------|
+| `researcher` | No | No | No | Read and summarize |
+| `reviewer` | No | No | No | Analyze and report findings |
+| `debugger` | No | Yes (diagnostic) | No | Reproduce and trace failures |
+| `architect` | No (design docs) | No | No | System design and ADRs |
+| `tester` | Yes | Yes | No | Author and run tests |
+| `implementer` | Yes | Yes | Yes | Write code and open PRs |
 
 ---
 
 ## LLM Isolation
 
-### Per-pack LLM policies
-
-Each pack can declare an LLM policy:
+Packs can declare per-client LLM policies so background jobs fail closed instead of falling back to an unapproved provider:
 
 ```yaml
-
-llm:
-  allowlist:
-
-    - anthropic
-  deny list:
-
-    - openai
-  strict: true
-
+devcompanion:
+  llm:
+    mode: client-restricted
+    allowlist: ["anthropic"]
+    denylist: ["opencode", "ollama"]
+    strict: true
 ```
 
-When a pack with strict LLM policy is active:
+Verify active policy with `dots-devcompanion llm-status` or `agent-toolkit devcompanion llm-status` before queuing client jobs.
 
-1. The harness enforces the policy for all AI operations
-2. `devcompanion` jobs respect the policy
-3. Cross-client contamination is prevented — Acme's data never goes to Startup X's provider
+---
 
-### Audit trail
+## Veasel Local Runtime Boundary
 
-All `devcompanion` jobs log LLM policy decisions to `~/.local/share/agentic-workstation/dev-companion/logs/llm-audit.log`:
+When running interactive sessions in **Veasel Code** (`veasel-labs/veasel`):
 
-```json
-
-{
-  "job_id": "abc123",
-  "pack": "acme-corp",
-  "policy": "anthropic-only",
-  "provider": "anthropic",
-  "model": "claude-sonnet-4-20250514",
-  "timestamp": "2026-07-03T14:00:00Z"
-}
-
-```
+- Veasel binds to loopback only with bearer token auth (`$VEASEL_DATA_DIR/api-token`) and rejects non-loopback `Host` and browser `Origin` headers.
+- File edits, shell commands, and MCP calls require explicit review before execution (chat text such as "yes" never approves a shell command).
+- MCP trust is per-session and capped at eight servers; stdio MCP servers default to fail-closed sandboxing.
 
 ---
 
 ## Loop Safety
 
-### Tier system
+### Autonomy tiers
 
 | Tier | Autonomy | Mutations | Risk |
 |------|----------|-----------|------|
-| L1 | Report-only | None (`allowlist: []`) | Safe: reads + `report.md` only |
-| L2 | Assisted | Only allowlisted actions (typically `comment` / `label` / `assign`) | Guarded: no merge/close |
-| L3 | Unattended on allowlist | Allowlisted only; deny list is absolute | Automated: hard gate + receipts |
+| L1 | Report-only | None (`allowlist: []`) | Reads and `report.md` only |
+| L2 | Assisted | Controlled allowlisted actions | Guarded, no merge/close |
+| L3 | Unattended on allowlist | Allowlisted only; `deny` list is absolute | Hard gate + verifier receipts |
 
 ### Hard gate (`agent-toolkit loop`)
 
-During `agent-toolkit loop run`, the runner installs a PATH-first `gh` shim that intercepts
-mutating GitHub CLI commands:
+During `agent-toolkit loop run`, Toolkit installs a PATH-first `gh` shim that intercepts mutating GitHub CLI calls:
 
-1. Action must match the loop **tier** (L1 blocks all mutations; L2 blocks merge/close/…)
-2. Action must be on **allowlist** and not on **deny**
-3. **merge** and **close** additionally require a verifier receipt JSON under
-   `runs/<id>/verifier-receipts/` (approved, matching repo/number, <1h old)
-4. Denied calls exit with code **78** and append to `gate-denials.jsonl`
-
-Read-only `gh` commands pass through to the real binary.
-
-### Exit conditions as safety net
-
-Every loop declares exit conditions that stop the current run (see `LOOP.md`):
-`goal_met`, `budget_exhausted`, `human_escalation`, and tier-specific conditions
-such as `requires_pr` / `safe_to_commit`.
+1. Action must fit the loop tier (`L1` blocks all mutations; `L2` blocks merge/close).
+2. Action must appear on `allowlist` and not on `deny`.
+3. `merge` and `close` require a fresh verifier receipt JSON under `runs/<id>/verifier-receipts/`.
+4. Denied calls exit with code `78` and append to `gate-denials.jsonl`.
 
 ### Loop credential isolation
 
-Loops never have direct access to the harness's environment variables. They inherit the shell environment at run time, so schedule loops with explicit environment:
+Scheduled loops inherit their execution environment from the service definition:
 
-```bash
-
-# systemd service file
+```ini
 [Service]
 EnvironmentFile=%h/.config/agentic-workstation/env.d/acme.env
-ExecStart=%h/.ai-workspace/agent-toolkit loop run daily-triage
-
+ExecStart=/usr/local/bin/agent-toolkit loop run daily-triage
 ```
 
 ---
 
 ## Threat Model
 
-### What an attacker with harness access could do
+| Access / Vector | Risk | Mitigation |
+|-----------------|------|------------|
+| `knowledge/` or `packs/` commits | Secrets or PII committed to git | Keep secrets in `env.d/` or keychain; review before commit |
+| `agent-toolkit loop` | Unintended GitHub mutations | Tier limits, allowlist/deny, PATH-first `gh` hard gate |
+| `agent-toolkit devcompanion` | Cross-client LLM leakage | Strict per-client LLM allowlist and `llm-status` check |
+| People mirrors (`people/` + `schemas/`) | Tampered schema or symlink traversal | `scripts/validate-people.py` checks SHA-256 lock and rejects symlinks |
 
-| Access level | Risk | Mitigation |
-|-------------|------|-----------|
-| Read `knowledge/` | Learn project patterns and processes | Knowledge hygiene checklist (above) |
-| Read `packs/` | Discover repo URLs and project IDs | Don't put secrets in packs |
-| Execute `agent-toolkit loop` | Run autonomous loops with your credentials | Tier system + `agent-toolkit loop` hard gate (allowlist/deny/receipts) |
-| Execute `agent-toolkit devcompanion` | Queue jobs that consume API tokens | LLM policy per pack prevents unauthorized provider use |
-| Write to `knowledge/` | Inject malicious patterns into future sessions | Review knowledge entries before committing |
-
-### What the harness CANNOT protect against
-
-- **Compromised host machine**: If an attacker has shell access, they can read env vars directly
-- **Malicious AI tool extensions**: Plugins/extensions that exfiltrate data outside the harness
-- **Social engineering**: The harness can't prevent you from sharing secrets in chat
-- **Zero-day exploits in AI tool CLIs**: The harness doesn't sandbox the AI tool process
+The harness does not protect against a compromised host shell, malicious IDE extensions, or pasting secrets directly into prompts.
 
 ---
 
 ## Responsible Disclosure
 
-If you discover a security vulnerability in agentic-harness:
+If you discover a security vulnerability in `agentic-harness`:
 
-1. Do not open a public issue
-2. Report via [GitHub private vulnerability reporting](https://github.com/ulises-jeremias/agentic-harness/security/advisories/new)
-3. Include: affected component, reproduction steps, impact assessment
+1. Do not open a public issue.
+2. Report via [GitHub private vulnerability reporting](https://github.com/ulises-jeremias/agentic-harness/security/advisories/new).
+3. Include the affected component, reproduction steps, and impact assessment.

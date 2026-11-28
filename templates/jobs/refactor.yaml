@@ -6,9 +6,9 @@ description: "Scoped refactoring with tests and PR"
 
 request: |
   Perform a scoped refactoring on this repository. Before making changes:
-  1. Use dev-assistant to inspect the existing code structure
+  1. Use assistant to inspect the existing code structure
   2. Identify the target area (specified in the request override)
-  3. Apply refactor-cleaner agent for dead code removal / simplification
+  3. Apply deslop and deep-review for dead code removal and simplification
   4. Ensure tests still pass after changes
   5. Create a PR with a clear description of what changed and why
 

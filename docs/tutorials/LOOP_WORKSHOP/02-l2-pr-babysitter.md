@@ -65,7 +65,7 @@ The loop acts as a **reviewer assistant**, not a reviewer replacement.
 ## Step 3: Configure the Verifier
 
 ```yaml
-verifier: agentic-workstation-code-reviewer
+verifier: agent-toolkit-code-reviewer
 ```text
 
 The `verifier` is a separate agent that double-checks the loop's output before it's published. In L2, the verifier runs but the human still has final say.
@@ -82,7 +82,7 @@ agent-toolkit loop run pr-babysitter --dry-run --verbose
 [DRY-RUN] Would run: pr-babysitter (Tier 2)
   Purpose: Review open PRs, post draft comments
   Permissions: comment only (no merge/approve/close)
-  Verifier: agentic-workstation-code-reviewer
+  Verifier: agent-toolkit-code-reviewer
   Budget: 80,000 tokens max
   Would review: 3 open PRs detected
   Would post: draft comments (not published until human approves)

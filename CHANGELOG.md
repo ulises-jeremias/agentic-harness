@@ -12,6 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- markdownlint-disable MD024 -->
 ## [Unreleased]
 
+### Changed
+
+- **Three-Tier Ecosystem and Veasel Runtime alignment** — aligned `README.md`, `AGENTS.md`, `docs/`, `templates/`, and `scripts/` with `agentic-workstation` (L1), `agent-toolkit v1.51.1+` (L1.5), `veasel-labs/veasel` (canonical TUI + Desktop with Focus, optional World, and Library), `veasel-labs/agent-toolkit` (curated plugin catalog), and `agentic-harness` (L3 reference workspace).
+- **Toolkit `v1.51.1+` capabilities and Goal v1/v2 governance** — documented `core/work`, `quality/arena`, `forge/pr-ship`, Goal v1/v2 (`policy_ceiling`, 17 closed portable effects, `agent-toolkit goal`), and blinded evaluations (`run-blinded-eval.py`, `goal-evidence-v1` receipts).
+- **Retired Agent Toolkit Desktop and Swarm v1 boundaries** — updated `docs/PEOPLE.md`, `docs/SWARMS.md`, `scripts/demo-swarm.sh`, and `examples/swarms/` to reflect retired Electron Desktop and disabled Swarm v1 `start`/`init` (`feature_frozen`), preserving historical state and pointing new sessions to Veasel Code.
+- **People contract mirrors** — synced `schemas/person.schema.json` (adds optional `notes`), `scripts/validate-people.py`, and `schemas/people-contracts.lock.json` from `agent-toolkit` `main`.
+- **CLI reference and contract tests** — updated `scripts/generate-reference.sh` (includes `goal`, sanitizes `$HOME`), regenerated `docs/REFERENCE.md`, and added `tests/test_workspace_contracts.py`.
+
 ## [1.4.0] — 2026-11-02
 
 ### Added

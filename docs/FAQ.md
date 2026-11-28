@@ -16,9 +16,13 @@ No. The harness works standalone with any AI coding tool. However, without agent
 
 You can use the harness for memory, personas, packs, and loops without agentic-workstation. Skills are optional but recommended.
 
-### Which AI tools does the harness support?
+### Which AI tools and runtimes does the harness support?
 
-Claude Code, opencode, Cursor, GitHub Copilot, and Gemini CLI. Each tool reads a different config file (AGENTS.md, CLAUDE.md, GEMINI.md, .github/copilot-instructions.md). The harness provides symlinks so all tools see the same instructions.
+Veasel Code (TUI and Desktop), Claude Code, Muse Code, OpenCode, Cursor, GitHub Copilot, and Gemini CLI. `CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md` symlink to `AGENTS.md` so all clients see the same workspace instructions.
+
+### Where did Agent Toolkit Desktop and Swarm v1 go?
+
+Agent Toolkit's former Electron Desktop (`apps/desktop/`) and Swarm v1 execution (`swarm start`, `swarm init`) are retired. Interactive TUI and Desktop sessions belong to [Veasel Code](https://github.com/veasel-labs/veasel), while `agent-toolkit` (`v1.51.1+`) focuses on portable capabilities, offline Goal v1/v2 validation, loops, memory, and blinded evaluations.
 
 ### How long does setup take?
 
@@ -53,12 +57,10 @@ Think of personas as your role and subagents as your team.
 Create a pack per client and load it at session start:
 
 ```bash
-
-agent-toolkit workspace load --pack packs/acme-corp.yaml
+agent-toolkit workspace load packs/acme-corp.yaml
 # ... work on Acme tasks ...
-agent-toolkit workspace load --pack packs/startup-x.yaml
+agent-toolkit workspace load packs/startup-x.yaml
 # ... switch to Startup X ...
-
 ```
 
 Each pack isolates repos, tools, and LLM policies. No cross-contamination between clients.
@@ -91,7 +93,7 @@ Move to Tier 2 after you've reviewed Tier 1 output for at least a week. Move to 
 
 ### How do loops survive between terminal sessions?
 
-Each loop stores its state in `loops/<name>/STATE.md` (git-tracked). The loop reads its previous state on each run. If you schedule with `agent-toolkit loop schedule`, systemd or launchd runs it on a timer — no terminal needed.
+Each loop stores its state in `loops/<name>/STATE.md`. The loop reads its previous state on each run. If you schedule with `agent-toolkit loop schedule`, systemd or launchd runs it on a timer without an open terminal.
 
 ### How much do loops cost?
 

@@ -1,4 +1,6 @@
-# Example 3 — Full: High-Risk Change (sanitized)
+# Example 3 — Full: High-Risk Change (historical, sanitized)
+
+> **Historical Swarm v1 example:** `agent-toolkit swarm start` is retired (`feature_frozen`). Use [Veasel Code](https://github.com/veasel-labs/veasel) for new orchestration, and see [`docs/SWARMS.md`](../../../docs/SWARMS.md) for historical inspection commands.
 
 **Task:** Migrate auth to new JWT issuer with rotation.
 

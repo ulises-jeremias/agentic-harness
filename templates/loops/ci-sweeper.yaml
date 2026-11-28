@@ -37,7 +37,7 @@ budget:
   max_wall_seconds: 900
   max_iterations: 3
 
-verifier: agentic-workstation-code-reviewer
+verifier: agent-toolkit-code-reviewer
 
 request: |
   You are the CI sweeper for this repository.

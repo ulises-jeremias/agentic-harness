@@ -5,11 +5,11 @@
       "source": "schemas/people-bindings.schema.json"
     },
     "schemas/person.schema.json": {
-      "sha256": "9bbb84ee3734a3c32fa0b73259bb81f529eaf382e0550f1822d22ff7d367fbe7",
+      "sha256": "4e527a7bfc87694dbe7a07e2a8211393ad4f477e196aa8942170b4ccc464902f",
       "source": "schemas/person.schema.json"
     },
     "scripts/validate-people.py": {
-      "sha256": "e054044cfc195b0edbc58a65431f0ae07a73b8557de7921bc17a785a5460fc78",
+      "sha256": "d533bb1f054342a09cd0e6a061addb77ad1eff510033c845f03e0bbbb707b9d0",
       "source": "scripts/workspace/validate-people.py"
     }
   },

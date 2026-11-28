@@ -6,7 +6,7 @@ description: "Root cause analysis or open-ended investigation of a problem"
 
 request: |
   Investigate the problem described in the request. Follow these steps:
-  1. Use dev-assistant to do an initial discovery pass on the repo
+  1. Use assistant to do an initial discovery pass on the repo
   2. Reproduce or trace the issue using available code, logs, or tests
   3. Identify the root cause with evidence (file paths, line numbers)
   4. Propose 1-3 potential solutions with trade-offs
