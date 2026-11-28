@@ -1,33 +1,62 @@
 # Context Schemas
 
-> JSON Schemas for every context surface in the AI Workspace.
-> All schemas live in `schemas/` and are validated automatically in CI.
+> JSON Schemas for workspace surfaces in `agentic-harness`, plus Goal and evidence schemas owned by `agent-toolkit`.
 
 ---
 
 ## Validate locally
 
 ```bash
-# Validate everything
-agent-toolkit workspace validate
+# Validate all workspace context surfaces (packs, jobs, personas, knowledge, loops, people)
+bash scripts/validate-context.sh
 
 # Validate one surface
-agent-toolkit workspace validate packs
-agent-toolkit workspace validate jobs
-agent-toolkit workspace validate personas
+bash scripts/validate-context.sh --surface packs
+bash scripts/validate-context.sh --surface jobs
+bash scripts/validate-context.sh --surface personas
+bash scripts/validate-context.sh --surface people
+
+# Or via agent-toolkit CLI
+agent-toolkit workspace validate
 ```
 
 ---
 
-## Pack schema
+## Workspace schemas (in `schemas/`)
 
-**File**: `schemas/pack.schema.json`
-**Validates**: `packs/*.yaml`
+| Schema | Validates | Notes |
+|--------|-----------|-------|
+| `schemas/pack.schema.json` | `packs/*.yaml` | Required: `name`, `description` |
+| `schemas/job.schema.json` | `templates/jobs/*.yaml` | Required: `name`, `description`, `request` |
+| `schemas/loop.schema.json` | `templates/loops/*.yaml` | Required: `name`, `tier`, `cadence`, `goal`, `exit_conditions`, `budget` |
+| `schemas/persona-frontmatter.schema.json` | `personas/*.md` YAML frontmatter | Required: `name` |
+| `schemas/profile.schema.json` | `profiles/*.yaml` | Required: `name` |
+| `schemas/knowledge.schema.json` | `knowledge/**/*.md` YAML frontmatter | Required: `type`, `updated` |
+| `schemas/person.schema.json` | `people/*.json` and `templates/people/*.json` | Mirrored from `agent-toolkit` (`agent-toolkit/person@1`, includes `notes`) |
+| `schemas/people-bindings.schema.json` | `people/bindings.yaml` | Mirrored from `agent-toolkit` (`agent-toolkit/people-bindings@1`) |
+| `schemas/people-contracts.lock.json` | SHA-256 mirror lock | Verified before parsing People schemas by `scripts/validate-people.py` |
 
-Required fields: `name`, `description`.
+---
+
+## Toolkit Goal and Evidence Schemas (`agent-toolkit v1.51.1+`)
+
+Portable Goal and blinded-evaluation schemas live in [`ulises-jeremias/agent-toolkit`](https://github.com/ulises-jeremias/agent-toolkit/tree/main/schemas) and are validated offline by `agent-toolkit goal`:
+
+| Schema | Purpose | Validator |
+|--------|---------|-----------|
+| `goal-v1.schema.json` | Offline Goal v1 manifest (repositories, acceptance criteria, deadline, budget, tasks) | `agent-toolkit goal validate <goal.yaml>` |
+| `goal-v2.schema.json` | Goal v2 manifest adding per-task requested effects and Goal-wide `policy_ceiling` | `agent-toolkit goal validate <goal.yaml>` |
+| `goal-evidence-v1.schema.json` | Candidate-SHA-bound verification receipt (`fixture`, `hermetic`, `real`) | `scripts/run-blinded-eval.py verify-receipt` |
+
+Never downgrade a Goal v2 manifest silently or drop its permission fields.
+
+---
+
+## Pack schema example
+
+**File**: `schemas/pack.schema.json` (`packs/*.yaml`)
 
 ```yaml
-# packs/my-project.yaml
 name: my-project
 description: Context for the Acme API project
 
@@ -51,27 +80,22 @@ conventions:
 
 ai:
   delivery_skill: workflow-generic-project
-  discovery_skill: dev-assistant
+  discovery_skill: assistant
   language: english
 ```
 
 ---
 
-## Job template schema
+## Job template schema example
 
-**File**: `schemas/job.schema.json`
-**Validates**: `templates/jobs/*.yaml`
-
-Required fields: `name`, `description`, `request`.
+**File**: `schemas/job.schema.json` (`templates/jobs/*.yaml`)
 
 ```yaml
-# templates/jobs/my-task.yaml
 name: my-task
 description: "One-line summary"
 request: |
   Detailed task prompt for the runner.
 
-# Optional
 inputs:
   - name: ANTHROPIC_API_KEY
     type: env
@@ -89,12 +113,9 @@ max_cost:
 
 ---
 
-## Persona frontmatter schema
+## Persona frontmatter schema example
 
-**File**: `schemas/persona-frontmatter.schema.json`
-**Validates**: YAML frontmatter in `personas/*.md`
-
-Required fields: `name`.
+**File**: `schemas/persona-frontmatter.schema.json` (`personas/*.md`)
 
 ```markdown
 ---
@@ -106,34 +127,10 @@ handoffs:
   - when: "task requires architectural decisions"
     to: architect
 ---
-
-# Implementer Persona
-...
 ```
 
-### Allowed action types
-
-| Action | Meaning |
-|--------|---------|
-| `read` | Read files and run read-only commands |
-| `write` | Create or modify files |
-| `commit` | Make git commits |
-| `run_commands` | Execute shell commands |
-| `create_pr` | Open pull requests |
-| `design` | Produce design docs and ADRs |
-| `document` | Write documentation |
-| `review` | Review code and provide feedback |
-| `deploy` | Trigger deployments |
-
-### Output formats
-
-| Format | Persona use case |
-|--------|-----------------|
-| `code` | implementer |
-| `review` | reviewer |
-| `design` | architect |
-| `prose` | researcher, writer |
-| `mixed` | general-purpose |
+Allowed action types: `read`, `write`, `commit`, `run_commands`, `create_pr`, `design`, `document`, `review`, `deploy`.
+Output formats: `code`, `review`, `design`, `prose`, `mixed`.
 
 ---
 
@@ -141,5 +138,5 @@ handoffs:
 
 1. Write the schema in `schemas/<name>.schema.json`.
 2. Add a `run_<surface>` function in `scripts/validate-context.sh`.
-3. Call it in the `all` case.
+3. Call it in the `all` dispatch case.
 4. Update this document.

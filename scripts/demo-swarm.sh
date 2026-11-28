@@ -1,42 +1,34 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Demo: offline swarm without LLM cost — for CI and recording prep.
-# 1. verify toolkit, 2. verify Herdr/tmux, 3. init fixture repo, 4. start pair swarm with skeleton runner, 5. show worktree/handoff/report, 6. cleanup.
+# Swarm v1 compatibility check (no LLM cost).
+# Swarm v1 execution (start/init) is retired (feature_frozen) in agent-toolkit v1.51.1+.
+# New interactive coding orchestration belongs in Veasel Code (https://github.com/veasel-labs/veasel).
 
-log() { echo "[demo] $*"; }
+log() { echo "[swarm-compat] $*"; }
 
-TOOLKIT_BIN="agent-toolkit"
-if ! command -v agent-toolkit >/dev/null 2>&1; then
-  if command -v uv >/dev/null 2>&1 && uv run --project /home/ulisesjcf/.ai-workspace/repos/github.com/ulises-jeremias/agent-toolkit agent-toolkit --version >/dev/null 2>&1; then
-    TOOLKIT_BIN="uv run --project /home/ulisesjcf/.ai-workspace/repos/github.com/ulises-jeremias/agent-toolkit agent-toolkit"
-    log "using toolkit via uv run (dev)"
-  else
-    echo "agent-toolkit not found — install via: uv tool install agent-toolkit-cli" >&2
-    exit 1
-  fi
-else
+if command -v agent-toolkit >/dev/null 2>&1; then
   TOOLKIT_BIN="agent-toolkit"
-fi
-log "toolkit: $($TOOLKIT_BIN --version 2>&1 || echo ok)"
-log "doctor:"
-$TOOLKIT_BIN swarm doctor 2>&1 | head -n 20
-
-# Check Herdr/tmux
-if command -v herdr >/dev/null 2>&1; then
-  log "herdr: $(herdr --version 2>&1 | head -n1)"
+elif command -v uv >/dev/null 2>&1 && uv run --project /home/ulisesjcf/.ai-workspace/repos/github.com/ulises-jeremias/agent-toolkit agent-toolkit --version >/dev/null 2>&1; then
+  TOOLKIT_BIN="uv run --project /home/ulisesjcf/.ai-workspace/repos/github.com/ulises-jeremias/agent-toolkit agent-toolkit"
+  log "using toolkit via uv run (dev)"
 else
-  log "herdr not found — demo will use tmux"
-fi
-if command -v tmux >/dev/null 2>&1; then
-  log "tmux: $(tmux -V 2>&1)"
-else
-  echo "tmux not found — install tmux" >&2
+  echo "agent-toolkit not found — install via: brew install agent-toolkit or uv tool install 'agent-toolkit-cli>=1.11.0'" >&2
   exit 1
 fi
 
-# Fixture repo
+log "toolkit: $($TOOLKIT_BIN --version 2>&1 || echo ok)"
+log "swarm help:"
+$TOOLKIT_BIN swarm --help 2>&1 | head -n 20
+
+log "doctor:"
+$TOOLKIT_BIN swarm doctor 2>&1 | head -n 20 || true
+
+log "recipes (historical):"
+$TOOLKIT_BIN swarm recipes 2>&1 | head -n 20 || true
+
+log "checking retired start guard (expected feature_frozen):"
 TMP=$(mktemp -d)
-log "fixture: $TMP"
+trap 'rm -rf "$TMP"' EXIT
 cd "$TMP"
 git init -q
 git config user.email "demo@example.com"
@@ -45,38 +37,11 @@ echo "# demo" > README.md
 git add .
 git commit -qm "init"
 
-# Plan (side-effect free)
-log "plan:"
-$TOOLKIT_BIN swarm plan --recipe pair --ui auto --runner skeleton --model-profile balanced "Demo: fix typo in README" 2>&1 | head -n 20
-
-# Start (offline, skeleton)
-log "start:"
-$TOOLKIT_BIN swarm start --recipe pair --ui auto --runner skeleton "Demo: fix typo in README" 2>&1 | tee /tmp/demo-start.log
-RUN_ID=$(grep -oE '[0-9]{8}T[0-9]{6}Z-[a-f0-9]{6}' /tmp/demo-start.log | head -n1)
-if [[ -z ${RUN_ID:-} ]]; then
-  RUN_ID=$(ls .agent-toolkit/swarm/runs | head -n1 || true)
+if START_OUT=$($TOOLKIT_BIN swarm start --recipe pair --runner skeleton "Demo" 2>&1); then
+  log "unexpected start success (older agent-toolkit build); cleaning up"
+else
+  log "start rejected as expected:"
+  printf '%s\n' "$START_OUT" | head -n 10
 fi
-log "run_id: $RUN_ID"
 
-# Show worktree & handoff
-log "worktrees:"
-ls -R .agent-toolkit/swarm/runs/"$RUN_ID"/worktrees 2>&1 | head -n 20
-log "handoff demo:"
-$TOOLKIT_BIN swarm handoff create --type artifact --from implementer --to reviewer --artifact artifacts/task-contract.md --run-id "$RUN_ID" 2>&1 | head -n 5
-$TOOLKIT_BIN swarm handoffs "$RUN_ID" 2>&1 | head -n 20
-$TOOLKIT_BIN swarm task next --role reviewer --run-id "$RUN_ID" 2>&1 | head -n 20
-
-# Status/report
-log "status:"
-$TOOLKIT_BIN swarm status "$RUN_ID" 2>&1 | head -n 30
-log "report:"
-$TOOLKIT_BIN swarm report "$RUN_ID" 2>&1 | head -n 30
-
-# Cleanup dry-run then real (should be clean since skeleton didn't dirty)
-log "cleanup dry-run:"
-$TOOLKIT_BIN swarm cleanup "$RUN_ID" --dry-run 2>&1 | head -n 20
-log "cleanup:"
-$TOOLKIT_BIN swarm cleanup "$RUN_ID" 2>&1 | head -n 20
-
-log "demo complete — fixture preserved at $TMP (remove manually if desired)"
-log "artifacts sanitized, no credentials, no LLM cost"
+log "done — use Veasel Code (https://github.com/veasel-labs/veasel) for new orchestration"

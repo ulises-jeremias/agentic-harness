@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/generate-reference.sh
-# Generate docs/REFERENCE.md from --help output of all bin/* tools.
+# Generate docs/REFERENCE.md from --help output of agent-toolkit and bin/* tools.
 #
 # Usage:
 #   bash scripts/generate-reference.sh          # regenerate
@@ -14,6 +14,10 @@ OUT="${WORKSPACE_ROOT}/docs/REFERENCE.md"
 CHECK=false
 [[ "${1:-}" == "--check" ]] && CHECK=true
 
+sanitize_paths() {
+  sed -e "s|${WORKSPACE_ROOT}|~|g" -e "s|${HOME}|~|g"
+}
+
 generate() {
   echo "# CLI Reference"
   echo ""
@@ -23,17 +27,19 @@ generate() {
   echo "---"
 
   # agent-toolkit subcommands — primary source for CLI reference
-  for cmd in memory devcompanion project workspace loop; do
+  for cmd in memory devcompanion project workspace loop goal; do
     echo ""
     echo "## \`agent-toolkit ${cmd}\`"
     echo ""
     echo '```text'
     if command -v agent-toolkit >/dev/null 2>&1; then
-      agent-toolkit "${cmd}" --help 2>/dev/null \
-        || agent-toolkit "${cmd}" help 2>/dev/null \
-        || echo "(no --help output available)"
+      {
+        agent-toolkit "${cmd}" --help 2>/dev/null \
+          || agent-toolkit "${cmd}" help 2>/dev/null \
+          || echo "(no --help output available)"
+      } | sanitize_paths
     else
-      echo "(agent-toolkit not installed — install with: pip install agent-toolkit-cli)"
+      echo "(agent-toolkit not installed — install via Homebrew, AUR agent-toolkit-bin, or uv tool install 'agent-toolkit-cli>=1.11.0')"
     fi
     echo '```'
     # workspace context is the snapshot subcommand invoked by bin/workspace-context
@@ -43,11 +49,13 @@ generate() {
       echo ""
       echo '```text'
       if command -v agent-toolkit >/dev/null 2>&1; then
-        agent-toolkit workspace context --help 2>/dev/null \
-          || agent-toolkit workspace context help 2>/dev/null \
-          || echo "(no --help output available)"
+        {
+          agent-toolkit workspace context --help 2>/dev/null \
+            || agent-toolkit workspace context help 2>/dev/null \
+            || echo "(no --help output available)"
+        } | sanitize_paths
       else
-        echo "(agent-toolkit not installed — install with: pip install agent-toolkit-cli)"
+        echo "(agent-toolkit not installed — install via Homebrew, AUR agent-toolkit-bin, or uv tool install 'agent-toolkit-cli>=1.11.0')"
       fi
       echo '```'
       continue
@@ -62,11 +70,13 @@ generate() {
     echo ""
     echo '```text'
     # Try --help first, then help subcommand
-    python3 "${bin_file}" --help 2>/dev/null \
-      || python3 "${bin_file}" help 2>/dev/null \
-      || bash "${bin_file}" --help 2>/dev/null \
-      || bash "${bin_file}" help 2>/dev/null \
-      || echo "(no --help output available)"
+    {
+      python3 "${bin_file}" --help 2>/dev/null \
+        || python3 "${bin_file}" help 2>/dev/null \
+        || bash "${bin_file}" --help 2>/dev/null \
+        || bash "${bin_file}" help 2>/dev/null \
+        || echo "(no --help output available)"
+    } | sanitize_paths
     echo '```'
   done
 }

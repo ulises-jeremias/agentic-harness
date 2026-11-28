@@ -43,7 +43,7 @@ conventions:
 # ── AI behavior ────────────────────────────────────────────────────────────────
 ai:
   delivery_skill: workflow-generic-project
-  discovery_skill: dev-assistant
+  discovery_skill: assistant
   # persona: implementer   # default persona when working on this project
   language: english
   notes: |

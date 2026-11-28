@@ -12,8 +12,9 @@
 ```bash
 cd ~/.ai-workspace
 bash scripts/workspace-init.sh
-# Install agent-toolkit CLI (required for all agent-toolkit commands)
-pip install agent-toolkit-cli  # or: uv tool install agent-toolkit-cli
+# Install agent-toolkit native V CLI (or PyPI launcher)
+brew tap ulises-jeremias/homebrew-tap && brew install agent-toolkit
+# or: uv tool install 'agent-toolkit-cli>=1.11.0'
 ```
 
 opencode reads `CLAUDE.md` (symlinked to `AGENTS.md`) and `.opencode/` configuration.

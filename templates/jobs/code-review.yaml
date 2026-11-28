@@ -12,9 +12,10 @@ request: |
   4. Obvious bugs or edge cases
   5. Documentation gaps
 
-  Use the dev-assistant skill for initial repo inspection, then delegate to
-  code-reviewer and security-reviewer agents. Produce a summary report with
-  prioritized findings (critical / high / medium / low).
+  Use the assistant skill for initial repo inspection, then run deep-review and
+  threat-modeling (or delegate to code-reviewer and security-reviewer agents where
+  supported). Produce a summary report with prioritized findings (critical / high /
+  medium / low).
 
 # Optional: override per-invocation with --request "also check X"
 # Example:

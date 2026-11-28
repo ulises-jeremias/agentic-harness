@@ -1,4 +1,6 @@
-# Example 2 — Team: Implement a Feature (sanitized)
+# Example 2 — Team: Implement a Feature (historical, sanitized)
+
+> **Historical Swarm v1 example:** `agent-toolkit swarm start` is retired (`feature_frozen`). Use [Veasel Code](https://github.com/veasel-labs/veasel) for new orchestration, and see [`docs/SWARMS.md`](../../../docs/SWARMS.md) for historical inspection commands.
 
 **Task:** Add pagination to `/api/users` without breaking public contract.
 

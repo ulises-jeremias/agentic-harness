@@ -27,5 +27,5 @@ conventions:
 
 ai:
   delivery_skill: workflow-generic-project
-  discovery_skill: dev-assistant
+  discovery_skill: assistant
   language: english

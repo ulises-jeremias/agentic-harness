@@ -1,23 +1,19 @@
 # Methodology — From Prompting to Loops
 
-> How this workspace is designed and why it works.
-> The harness is the **Workspace Layer** — a persistent reference workspace. The runtime is **agent-toolkit** (Capability Layer).
+> How this workspace is structured and operated.
+> The harness is the **L3 Workspace Layer**. **agent-toolkit** (`v1.51.1+`) owns the **L1.5 Capability Layer and CLI**, and **Veasel Code** owns the local V runtime for TUI and Desktop sessions.
 
 ---
 
-## The Discipline Stages
+## Discipline Stages vs Ecosystem Layers vs Loop Tiers
 
-Three discipline stages layer on top of each other to take you from "typing prompts" to "designing autonomous AI processes":
+Keep these three axes separate:
 
-| Stage | Question | What it does |
-|-------|----------|-------------|
-| **Stage 1 — Context engineering** | What does the agent *know* before it acts? | Schemas, packs, personas, knowledge base |
-| **Stage 2 — Harness engineering** | What *scaffolds and observes* the agent? | Routing, telemetry, contracts, sub-agent dispatch |
-| **Stage 3 — Loop engineering** | How does work *repeat autonomously*? | Schedulers, STATE/LOOP spine, maker/checker, cost budgets |
-
-Each stage builds on the one below. You can use context engineering alone; to get loops, you need all three.
-
-> **Stages vs loop tiers:** Stages describe the *discipline* (what you build). Loop tiers L1/L2/L3 describe *loop autonomy* (report-only / PR-gated / unattended on allowlist). A Stage 3 loop can run at tier L1, L2, or L3. Don't conflate them. See [docs/LOOPS.md](LOOPS.md#rollout-tiers).
+| Axis | Values | What it describes |
+|------|--------|-------------------|
+| **Ecosystem Layers** | `L1` Workstation · `L1.5` Toolkit · `L3` Workspace (+ Veasel runtime) | Repository and runtime ownership boundaries |
+| **Discipline Stages** | Stage 0 (Ralph Loop) · Stage 1 (Context) · Stage 2 (Harness) · Stage 3 (Loops) | Engineering maturity of your workspace setup |
+| **Loop Tiers** | Tier L1 (report-only) · Tier L2 (assisted mutations) · Tier L3 (unattended allowlist) | Autonomy and mutation safety of a recurring loop |
 
 ---
 
@@ -25,24 +21,22 @@ Each stage builds on the one below. You can use context engineering alone; to ge
 
 > *Named after Geoffrey Huntley's "RALPH" model — [ghuntley.com/loop](https://ghuntley.com/loop/)*
 
-Everything builds on the Ralph Loop — a four-phase feedback cycle:
+Four-phase feedback cycle:
 
 ```text
 ┌─────────────────────────────────────────────────────────┐
 │                      Ralph Loop                          │
 │                                                          │
-│  Backing Specs  →  Context Engineering                   │
-│       ↑                   ↓                              │
-│  Fix the Loop  ←  Persistent Memory                      │
+│  Backing Specs  ->  Context Engineering                  │
+│       ^                    v                             │
+│  Fix the Loop   <-  Persistent Memory                    │
 └─────────────────────────────────────────────────────────┘
 ```
 
-1. **Backing Specs** (`AGENTS.md`) — the invariant that doesn't change session-to-session
-2. **Context Engineering** — inject the right information at the right time
-3. **Persistent Memory** (`knowledge/`) — what we learned carries forward
-4. **Fix the Loop** — specs and knowledge improve over time
-
-The Ralph Loop turns each session into a training run for the next one.
+1. **Backing Specs** (`AGENTS.md`): invariant instructions shared across sessions
+2. **Context Engineering**: inject project rules, packs, and goals at session start
+3. **Persistent Memory** (`knowledge/`): retain patterns, processes, and todos across sessions
+4. **Fix the Loop**: update specs and knowledge whenever an agent repeats a mistake
 
 ---
 
@@ -50,127 +44,103 @@ The Ralph Loop turns each session into a training run for the next one.
 
 > *What does the agent know before it acts?*
 
-Context engineering is the practice of giving the agent exactly the right information — no more, no less — so it can act correctly without asking.
+Context engineering gives the agent bounded, accurate state so it can work without guessing.
 
 ### Surfaces
 
 | Surface | What it provides | Where |
 |---------|-----------------|-------|
 | `AGENTS.md` | Orchestration rules, routing table, skill list | Repo root |
-| `packs/*.yaml` | Workspace context bundles: repos, IDs, conventions | `packs/` (workspace) |
-| `personas/*.md` | Behavioral constraints: allow/deny/handoffs | `personas/` (workspace selections) |
+| `packs/*.yaml` | Workspace context bundles: repos, IDs, conventions, LLM policy | `packs/` |
+| `personas/*.md` | Behavioral constraints: allow, deny, handoffs | `personas/` |
 | `profiles/*.yaml` | Composable sessions: pack + persona + skills | `profiles/` |
 | `knowledge/` | Persistent cross-session memory | `knowledge/` |
+| `goals/*.yaml` | Offline Goal v1/v2 manifests with `policy_ceiling` and tasks | `goals/` |
 
-> Packs/personas in this workspace are *workspace state* (which projects, which modes). Reusable capability packs and generic persona catalogs live in **agent-toolkit**. See [docs/PACKS.md](PACKS.md) and [docs/PERSONAS.md](PERSONAS.md).
+> Workspace packs and persona bindings hold *workspace state*. Reusable capability definitions and marketplace plugins live in `agent-toolkit` (`ulises-jeremias/agent-toolkit`) and the curated catalog (`veasel-labs/agent-toolkit`). See [docs/PACKS.md](PACKS.md) and [docs/PERSONAS.md](PERSONAS.md).
 
-### Rules for good context engineering
+### Rules for context engineering
 
-1. **Validate every surface** — use `agent-toolkit workspace validate` to catch schema violations before they confuse the agent
-2. **Tag knowledge entries** — `tags`, `project`, `created`, `stale_after` let you filter at retrieval time
-3. **Keep personas narrow** — a reviewer persona that can accidentally commit is a safety hazard
-4. **Load before you work** — `agent-toolkit workspace load --profile <name>` is one command to prime the session
+1. **Validate every surface**: run `bash scripts/validate-context.sh` and `agent-toolkit workspace validate` before committing changes
+2. **Tag knowledge entries**: use `tags`, `project`, `created`, and `stale_after` for targeted retrieval
+3. **Keep personas narrow**: a `reviewer` persona with write or commit permissions breaks its safety guarantee
+4. **Load before you work**: run `agent-toolkit workspace load --profile <name>` or `agent-toolkit workspace load packs/<name>.yaml` at session start
 
 ---
 
 ## Stage 2 — Harness Engineering
 
-> *What scaffolds and observes the agent during the run?*
+> *What scaffolds, bounds, and verifies the agent during the run?*
 
-The harness is the scaffolding that wraps the agent: routing, telemetry, contracts, sub-agent dispatch. It makes the agent's behavior observable and reproducible.
+The harness wraps agent execution with routing, Goal v2 effect ceilings, candidate-bound verification, and schema checks.
 
 ### Components
 
 | Component | Role |
 |-----------|------|
-| `AGENTS.md` routing table | Dispatch the right skill or sub-agent per task type |
-| `agent-toolkit workspace context` snapshot | Record the spec hash and active pack at session start |
-| Job templates (`templates/jobs/`) | Declared contract: inputs, outputs, exit criteria |
-| `agent-toolkit devcompanion` job queue | Background work with artifact output |
-| Schema validation CI | Catch malformed context before it reaches the agent |
+| `core/work` + `AGENTS.md` routing | Select one engineering playbook from repo signals, packs, and Goal v2 `policy_ceiling` |
+| `agent-toolkit workspace context` | Record the `AGENTS.md` spec hash, active pack, and persona constraints |
+| `agent-toolkit goal` | Validate, export, and plan Goal v1/v2 manifests offline |
+| `run-blinded-eval.py` + `quality/arena` | Run cross-vendor comparisons and emit candidate-SHA-bound `goal-evidence-v1` receipts |
+| `forge/pr-ship` | Land pull requests conflict-first with skeptical comment verification and dual CI checks |
+| Job templates (`templates/jobs/`) + `devcompanion` | Background job contracts and artifact queue |
+| Schema validation CI | Catch malformed context or drifted People mirrors before merge |
 
-> All CLIs are shipped by **agent-toolkit**. The harness owns the schemas, templates, and durable state that those CLIs operate on.
+### Goal v1/v2 and effect-ownership governance
+
+Goal v1 (`schemas/goal-v1.schema.json`) defines authorized repositories, acceptance criteria, deadline, budgets, delivery mode, and a task dependency graph with pinned base SHAs.
+
+Goal v2 (`schemas/goal-v2.schema.json`) adds explicit requested effects per task and a Goal-wide `policy_ceiling` drawn from 17 closed portable effects (`repository.read`, `repository.write`, `process.execute`, `network.access`, `git.commit`, `git.push`, `github.read`, `github.issue.create`, `github.issue.update`, `github.pr.create`, `github.pr.update`, `github.comment.create`, `github.label.set`, `github.assign`, `github.close`, `github.merge`, `release.publish`).
+
+Every task must request `repository.read`, and every requested effect must sit inside `policy_ceiling`. Declarations describe intent and ceiling only. The runtime intersects requests with the ceiling and its own enforced policy, sandboxing, and credentials before any effect runs.
+
+When verifying candidate changes, keep evidence modes strict:
+
+- `fixture`: synthetic dry-run payloads, never accepted as real execution proof
+- `hermetic`: isolated local worktree build or test runs
+- `real`: live execution against target repositories or providers
+
+Set `AGENT_TOOLKIT_WORKSPACE` (or `HARNESS_DIR`) when validating goals or running loops from a harness checkout:
+
+```bash
+export AGENT_TOOLKIT_WORKSPACE="${PWD}"
+agent-toolkit goal validate "$AGENT_TOOLKIT_WORKSPACE/goals/my-goal.yaml"
+agent-toolkit goal plan "$AGENT_TOOLKIT_WORKSPACE/goals/my-goal.yaml"
+```
 
 ### The AGENTS.md spec hash
 
-Every session records which version of `AGENTS.md` it ran under:
-
-```text
-Spec       : AGENTS.md@ca723537e215
-```
-
-When you update `AGENTS.md`, the hash changes. Mismatches indicate that a session ran on a stale spec.
+Every `AGENTS.md` edit updates the top stamp via `bash scripts/stamp-agents.sh`. `agent-toolkit workspace context` records the active spec hash (`AGENTS.md@<hash>`) so stale sessions stand out immediately.
 
 ---
 
 ## Stage 3 — Loop Engineering
 
 > *How does work repeat autonomously?*
-> "You shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents."
-> — Peter Steinberger
+> "You shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents." — Peter Steinberger
 
-A **loop** is a recurring goal: you define a purpose and the AI iterates — with sub-agents, verification, and external state — until the goal is met or the loop decides to hand off to you.
-
-### The 6 parts of a loop
-
-| Part | Role |
-|------|------|
-| **Automation / Scheduling** | When does the loop fire? (cron, timer, trigger) |
-| **Worktree isolation** | Each run gets its own git worktree |
-| **Skills** | Reusable task prompts (from `agent-toolkit`) |
-| **Plugins / Connectors** | MCP and CLI reach (GitHub, ClickUp, CI) |
-| **Sub-agents** | Maker (implementer) + Checker (verifier receipt / skill) |
-| **Memory / State spine** | `LOOP.md` (intent) + `STATE.md` (current state) |
-| **Hard gate** | `agent-toolkit loop` wraps `gh` during runs (allowlist/deny/receipts) |
+A **loop** defines a recurring objective in `loops/<name>/loop.yaml` and runs under `agent-toolkit loop` with worktree isolation, budgets, exit conditions, and a PATH-first `gh` hard gate.
 
 ### Rollout tiers
 
-Always start at L1. Graduate to L3 only with a proven allowlist.
+Start at L1. Graduate to L3 only after reviewing L1 and L2 runs:
 
 | Tier | Autonomy | When |
 |------|----------|------|
 | **L1** | Report-only | Exploring a new loop pattern |
 | **L2** | Assisted (allowlisted mutations) | Actions verified; humans still own merge |
-| **L3** | Unattended on allowlist | High-confidence, narrow scope + hard gate |
-
-> These are **loop tiers** (autonomy), not discipline Stages. A Stage 3 loop at tier L1 only reports; at tier L3 it may act unattended within its allowlist.
+| **L3** | Unattended on allowlist | Narrow scope, verifier receipt required for merge/close |
 
 ### Quick start
 
 ```bash
-# Scaffold from a reference pattern
 agent-toolkit loop init daily-triage
-
-# Run once to see what it would do (L1 = report only)
-agent-toolkit loop run daily-triage
-
-# Review the output
-cat loops/daily-triage/runs/<id>/report.md
-
-# Check cost so far
+agent-toolkit loop run daily-triage --no-llm
+cat loops/daily-triage/runs/*/report.md
 agent-toolkit loop audit daily-triage
 ```
 
-See [docs/LOOPS.md](LOOPS.md) for the full reference.
-
----
-
-## Glossary
-
-| Term | Definition |
-|------|-----------|
-| **backing spec** | `AGENTS.md` — the invariant orchestration instructions |
-| **pack** | `packs/*.yaml` — workspace context bundle (distinct from Toolkit capability packs) |
-| **persona** | `personas/*.md` — workspace persona selection (binding to Toolkit's catalog) |
-| **profile** | `profiles/*.yaml` — pack + persona + skills composition |
-| **knowledge** | `knowledge/` — persistent cross-session memory |
-| **harness** | Scaffolding that wraps an agent (routing, contracts, telemetry) — Stage 2 discipline |
-| **loop** | Recurring autonomous process with STATE/LOOP spine — Stage 3 discipline |
-| **loop tier** | L1 (report) / L2 (PR-gated) / L3 (unattended on allowlist) — autonomy axis, not Stage |
-| **maker** | Implementer sub-agent in a loop |
-| **checker/verifier** | Verifier sub-agent in a loop; signs off before writes |
-| **worktree** | Isolated git working tree created per loop run |
-| **exit condition** | DSL signal that ends a loop iteration (goal_met, budget_exhausted, …) |
+See [docs/LOOPS.md](LOOPS.md) for the full loop reference.
 
 ---
 
@@ -178,32 +148,27 @@ See [docs/LOOPS.md](LOOPS.md) for the full reference.
 
 ```text
 Session Start
-    │
-    ▼
-1. AI reads AGENTS.md (spec hash recorded)
-    │
-    ▼
-2. Load pack or profile
-    agent-toolkit workspace load --profile oss-contrib
-    │
-    ▼
+    |
+    v
+1. Client reads AGENTS.md (spec hash recorded)
+    |
+    v
+2. Load pack, profile, and Goal manifest (if active)
+   agent-toolkit workspace load --profile oss-contrib
+   agent-toolkit goal validate goals/<name>.yaml
+    |
+    v
 3. Prime context
-     agent-toolkit workspace context         # state snapshot
-     agent-toolkit memory inject             # knowledge dump
-     agent-toolkit memory todo               # pending follow-ups
-    │
-    ▼
-4. Work (discover → delegate → implement)
-    │
-    ▼
+   agent-toolkit workspace context
+   agent-toolkit memory inject
+   agent-toolkit memory todo
+    |
+    v
+4. Work via core/work (discover -> implement -> verify -> review -> forge/pr-ship)
+    |
+    v
 5. Save
-    agent-toolkit memory add --type learning "..."
-    │
-    ▼
-Session End
-    │
-    ▼
-Loop runs autonomously between sessions (if configured)
+   agent-toolkit memory add --type learning "..."
 ```
 
 ---
@@ -212,19 +177,25 @@ Loop runs autonomously between sessions (if configured)
 
 ```bash
 # Context
-agent-toolkit workspace validate          # check schema violations
+agent-toolkit workspace validate
 agent-toolkit workspace load --profile oss-contrib
-agent-toolkit memory search --tag oss "deploy"
-agent-toolkit memory review --stale     # check decayed entries
+agent-toolkit memory search "deploy"
+agent-toolkit memory review
+
+# Goals
+agent-toolkit goal validate goals/my-goal.yaml
+agent-toolkit goal export goals/my-goal.yaml > goal.json
+agent-toolkit goal plan goals/my-goal.yaml
+agent-toolkit goal recipes
 
 # Loops
-agent-toolkit loop init daily-triage              # scaffold from template
-agent-toolkit loop run daily-triage              # one iteration
-agent-toolkit loop status                        # all loops at a glance
-agent-toolkit loop audit                         # cost and success rate
-agent-toolkit loop cost daily-triage             # estimate per run
+agent-toolkit loop init daily-triage
+agent-toolkit loop run daily-triage --no-llm
+agent-toolkit loop status
+agent-toolkit loop audit
+agent-toolkit loop cost daily-triage
 
-# Background work (one-shot)
+# Background work
 agent-toolkit devcompanion queue my-project --template code-review
 agent-toolkit devcompanion run-once
 ```

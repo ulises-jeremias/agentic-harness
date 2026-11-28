@@ -44,7 +44,8 @@ Expected output:
 Ensure the CLI is installed first (fresh machines do not have it yet):
 
 ```bash
-pip install agent-toolkit-cli  # or: uv tool install agent-toolkit-cli
+brew tap ulises-jeremias/homebrew-tap && brew install agent-toolkit
+# or: uv tool install 'agent-toolkit-cli>=1.11.0'
 # verify
 agent-toolkit --help >/dev/null && echo "agent-toolkit ready"
 ```
@@ -262,10 +263,10 @@ Make sure you're running your AI tool from the harness directory (`~/.ai-workspa
 Install the CLI and ensure its directory is on your PATH:
 
 ```bash
-python3 -m pip install --user agent-toolkit-cli
+brew tap ulises-jeremias/homebrew-tap && brew install agent-toolkit
 # or
-uv tool install agent-toolkit-cli
-# or one-shot: uvx agent-toolkit-cli --help
+uv tool install 'agent-toolkit-cli>=1.11.0'
+# or one-shot: uvx --from 'agent-toolkit-cli>=1.11.0' agent-toolkit --help
 ```
 
 Verify with `agent-toolkit --help`. `bash scripts/workspace-init.sh` only sets up symlinks and workspace directories — it does not install `agent-toolkit`.

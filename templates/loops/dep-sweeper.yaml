@@ -31,7 +31,7 @@ budget:
   max_runs_per_day: 1
   max_wall_seconds: 600
 
-verifier: agentic-workstation-code-reviewer
+verifier: agent-toolkit-code-reviewer
 
 request: |
   You are the dependency sweeper for this repository.

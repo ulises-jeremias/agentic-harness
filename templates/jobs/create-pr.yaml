@@ -9,9 +9,9 @@ request: |
   Push the current branch to origin and create a draft pull request.
   Follow these steps:
   1. Run git status and git log to understand the changes
-  2. Use dev-assistant to inspect the repo conventions (PR template, CONTRIBUTING)
+  2. Use assistant to inspect the repo conventions (PR template, CONTRIBUTING)
   3. Generate a clear PR title and body following the repo's style
-  4. Use the github-cli-workflow or gitlab-cli-workflow skill to push and create the PR
+  4. Use forge/pr-ship, github-cli-workflow, or gitlab-cli-workflow to push and create the PR
   5. Report the PR URL
 
 # Example:

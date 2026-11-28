@@ -1,15 +1,15 @@
 # devcompanion — Operational Guide
 
-`agent-toolkit devcompanion` is a standalone Python CLI that manages a background job queue
-for your AI Workspace. It resolves project paths, queues jobs, runs them (with or
-without an LLM), and keeps `knowledge/todos/pending.md` in sync.
+`agent-toolkit devcompanion` (alias `agent-toolkit dc`) is part of the native V `agent-toolkit` CLI. It manages a background job queue for your AI Workspace, resolves project paths, queues jobs, runs them (with or without an LLM), and keeps `knowledge/todos/pending.md` in sync.
+
+Workspace detection checks `AGENT_TOOLKIT_WORKSPACE` first, then walks up from the current directory looking for `.devcompanion/`. When `HARNESS_RUNNER_DIR`, `HARNESS_DC_HOME`, or `HARNESS_DIR` is set, it uses the harness queue under `~/.local/share/agentic-harness/dev-companion/`.
 
 ---
 
 ## Architecture
 
 ```text
-agent-toolkit devcompanion  (standalone Python CLI)
+agent-toolkit devcompanion  (native V CLI)
        │
        ├─ reads    projects/              → resolves project name → repo path
        ├─ reads    templates/jobs/        → job templates

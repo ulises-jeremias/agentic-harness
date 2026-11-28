@@ -41,7 +41,7 @@ budget:
   max_runs_per_day: 1
   max_wall_seconds: 1800
 
-verifier: agentic-workstation-code-reviewer
+verifier: agent-toolkit-code-reviewer
 
 request: |
   You are running the OSS PR Monitor loop.
