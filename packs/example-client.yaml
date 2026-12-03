@@ -68,12 +68,9 @@ devcompanion:
     pinned_model: "claude-3-7-sonnet-latest"
     strict: true                      # fail closed
     runbook: |
-      1. Source the engagement env file:
-           source ~/.config/agentic-workstation/env.d/<client>.env
-         which must export ANTHROPIC_API_KEY (or the right key for this client)
-         and the DOTS_AI_DEVCOMPANION_LLM_* variables matching this block.
+      1. Export the client-approved provider key in your shell environment.
       2. Verify before queuing jobs (no model call):
-           dots-devcompanion llm-status
+           agent-toolkit devcompanion status
       3. If using Cursor/Copilot only: prefer
            agent-toolkit devcompanion run-once --no-llm
          and drive the LLM inside the IDE with the client's account.

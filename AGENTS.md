@@ -37,7 +37,6 @@
 | Deferred / background work | `agent-toolkit devcompanion queue` |
 
 > **Customize this table** to match your installed skills and team tools.
-> **agentic-workstation installs**: add `agentic-workstation-assistant` for workstation repo work and `agentic-workstation-dev-companion` for client delivery.
 
 ---
 
@@ -228,17 +227,12 @@ agent-toolkit devcompanion done <job-id>
 Before queuing background jobs for a client repo, verify the active LLM policy so the runner cannot fall back to unapproved providers:
 
 ```bash
-export HARNESS_RUNNER_DIR="$HOME/.local/share/agentic-workstation/dev-companion/runner"
-export ANTHROPIC_API_KEY="<client key>"
-export DOTS_AI_DEVCOMPANION_LLM_ALLOWLIST="anthropic"
-export DOTS_AI_DEVCOMPANION_LLM_STRICT="1"
-
-dots-devcompanion llm-status
+agent-toolkit devcompanion status
 ```
 
-If `llm-status` does not show the expected provider, stop and fix the policy before queuing jobs. For Cursor or Copilot engagements without a headless adapter, use `agent-toolkit devcompanion run-once --no-llm`.
+For Cursor or Copilot engagements without a headless adapter, use `agent-toolkit devcompanion run-once --no-llm`.
 
-See [`docs/PROJECTS.md`](docs/PROJECTS.md), [`docs/DEVCOMPANION.md`](docs/DEVCOMPANION.md), and [`agentic-workstation: DEV_COMPANION_LLM.md`](https://github.com/ulises-jeremias/agentic-workstation/blob/main/docs/DEV_COMPANION_LLM.md).
+See [`docs/PROJECTS.md`](docs/PROJECTS.md) and [`docs/DEVCOMPANION.md`](docs/DEVCOMPANION.md).
 
 ---
 
@@ -307,7 +301,7 @@ agent-toolkit doctor
 
 | Layer / Component | Repo | Role |
 |-------------------|------|------|
-| **L1 — Machine** | [agentic-workstation](https://github.com/ulises-jeremias/agentic-workstation) | Machine provisioning: chezmoi, shell, packages, LLM policy |
+| **L1 — Machine** | [dotfiles](https://github.com/ulises-jeremias/dotfiles) / [HorneroOS](https://github.com/HorneroOS) | Machine provisioning: chezmoi, shell, personal packages & HorneroOS |
 | **L1.5 — Toolkit** | [agent-toolkit](https://github.com/ulises-jeremias/agent-toolkit) | Portable skills, agents, MCP templates, packs, loops, Goal v1/v2 schemas, blinded evals, native V CLI (`v1.51.1+`) |
 | **Runtime — Veasel** | [veasel-labs/veasel](https://github.com/veasel-labs/veasel) | Canonical local V runtime: TUI (SolidJS + OpenTUI) and Desktop (Focus, optional World, Library) |
 | **Marketplace** | [veasel-labs/agent-toolkit](https://github.com/veasel-labs/agent-toolkit) | Official curated plugin catalog (manifests and provenance only, no separate runtime) |
@@ -327,7 +321,7 @@ uv tool install 'agent-toolkit-cli>=1.11.0'
 
 - **agent-toolkit**: [`AGENTS.md`](https://github.com/ulises-jeremias/agent-toolkit/blob/main/AGENTS.md) | [`README.md`](https://github.com/ulises-jeremias/agent-toolkit)
 - **veasel**: [`README.md`](https://github.com/veasel-labs/veasel) | [`docs/integrations/agent-toolkit.md`](https://github.com/veasel-labs/veasel/blob/main/docs/integrations/agent-toolkit.md)
-- **agentic-workstation**: [`AGENTS.md`](https://github.com/ulises-jeremias/agentic-workstation/blob/main/AGENTS.md) | [`docs/AGENT_TOOLKIT.md`](https://github.com/ulises-jeremias/agentic-workstation/blob/main/docs/AGENT_TOOLKIT.md)
+- **dotfiles**: [`AGENTS.md`](https://github.com/ulises-jeremias/dotfiles/blob/main/AGENTS.md) | [`README.md`](https://github.com/ulises-jeremias/dotfiles)
 
 ---
 

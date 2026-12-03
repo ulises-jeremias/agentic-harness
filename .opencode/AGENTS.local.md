@@ -8,8 +8,8 @@
 
 ### Skills integration
 
-OpenCode reads skills from `~/.config/opencode/skills/`. After installing `agentic-workstation`,
-skills like `agentic-workstation-assistant`, `github-cli-workflow`, etc. are available.
+OpenCode reads skills from `~/.config/opencode/skills/`. After running `agent-toolkit install`,
+skills like `assistant`, `github-cli-workflow`, etc. are available.
 
 ### Using the workspace context tool
 
