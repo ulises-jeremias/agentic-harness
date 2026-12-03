@@ -221,7 +221,7 @@ Full component reference and Mermaid diagrams: [`docs/ARCHITECTURE.md`](docs/ARC
 
 | Layer / Component | Repository | Role |
 |-------------------|------------|------|
-| **L1 (Workstation)** | [`ulises-jeremias/agentic-workstation`](https://github.com/ulises-jeremias/agentic-workstation) | Machine provisioning: chezmoi, shell, packages, LLM policy, dotfiles |
+| **L1 (Workstation)** | [`ulises-jeremias/dotfiles`](https://github.com/ulises-jeremias/dotfiles) / [`HorneroOS`](https://github.com/HorneroOS) | Machine provisioning: chezmoi, shell, personal packages, HorneroOS |
 | **L1.5 (Toolkit)** | [`ulises-jeremias/agent-toolkit`](https://github.com/ulises-jeremias/agent-toolkit) | Portable skills, agent definitions, MCP templates, packs, loops, Goal v1/v2 schemas, blinded evals, and native V CLI (`v1.51.1+`) |
 | **Runtime (Veasel)** | [`veasel-labs/veasel`](https://github.com/veasel-labs/veasel) | Canonical local V runtime: TUI (SolidJS + OpenTUI) and Desktop (Focus, optional World, Library) |
 | **Marketplace** | [`veasel-labs/agent-toolkit`](https://github.com/veasel-labs/agent-toolkit) | Official curated plugin catalog (manifests and provenance only, no separate runtime) |
