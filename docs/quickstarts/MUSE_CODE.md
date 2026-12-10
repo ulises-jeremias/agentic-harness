@@ -77,7 +77,7 @@ It should respond with the active persona constraints and pack context.
 ## Troubleshooting
 
 - **"AGENTS.md not found"**: Make sure you're in `~/.ai-workspace` when starting Muse
-- **"No skills available"**: Install agentic-workstation skills: `curl -fsSL https://github.com/ulises-jeremias/agentic-workstation/releases/latest/download/install-skills.sh | bash` then `muse skills import --from claude --scope user`
+- **"No skills available"**: Install `agent-toolkit` skills via `agent-toolkit install --tools muse` (or `dots-ai-toolkits-sync` from `ulises-jeremias/dotfiles`) then `muse skills import --from claude --scope user`
 - **Sandbox blocks ~/.config/muse**: Muse runs with sandbox on by default; use `muse --disable-sandbox` for debugging or `muse skills list` diagnostics
 
 ## See Also

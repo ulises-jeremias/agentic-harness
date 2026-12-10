@@ -17,7 +17,7 @@ brew tap ulises-jeremias/homebrew-tap && brew install agent-toolkit
 # or: uv tool install 'agent-toolkit-cli>=1.11.0'
 ```
 
-Cursor reads `CLAUDE.md` (symlinked to `AGENTS.md`) and `.cursor/rules/` for instructions. If you have agentic-workstation installed, Cursor also discovers skills from `~/.cursor/skills/`.
+Cursor reads `CLAUDE.md` (symlinked to `AGENTS.md`) and `.cursor/rules/` for instructions. If you have `agent-toolkit` installed (or synced via `dots-ai-toolkits-sync` from `ulises-jeremias/dotfiles`), Cursor also discovers skills and local plugins from `~/.cursor/plugins/local/` and `~/.agents/skills/`.
 
 ## First Session
 
@@ -78,4 +78,4 @@ Ask Cursor AI: "Read AGENTS.md and tell me the routing table."
 ## Troubleshooting
 
 - **"CLAUDE.md not read"**: Ensure you opened `~/.ai-workspace` as the workspace folder in Cursor
-- **"Skills don't appear"**: Install agentic-workstation and run `dots-skills sync`
+- **"Skills don't appear"**: Install `agent-toolkit` and run `agent-toolkit install --tools cursor` (or `dots-ai-toolkits-sync` via `ulises-jeremias/dotfiles`)

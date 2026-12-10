@@ -6,15 +6,15 @@
 
 ## Getting Started
 
-### Do I need agentic-workstation to use agentic-harness?
+### Do I need dotfiles or agent-toolkit plugins to use agentic-harness?
 
-No. The harness works standalone with any AI coding tool. However, without agentic-workstation you lose:
+No. The harness works standalone with any AI coding tool (`veasel`, `claude`, `opencode`, `cursor`, `muse`, `copilot`, `gemini`). However, installing `ulises-jeremias/agent-toolkit` and syncing capabilities via `ulises-jeremias/dotfiles` adds:
 
-- Pre-built skill packs (Jira, GitHub, ClickUp, etc.)
-- Dev companion LLM-powered runner
+- Portable skill packs (Jira, GitHub, ClickUp, review, security, Creative Studio)
+- `agent-toolkit` CLIs (`workspace`, `memory`, `goal`, `loop`, `devcompanion`, `project`)
 - MCP server templates
 
-You can use the harness for memory, personas, packs, and loops without agentic-workstation. Skills are optional but recommended.
+You can use the harness for memory, personas, packs, and loops standalone; `agent-toolkit` capabilities are recommended.
 
 ### Which AI tools and runtimes does the harness support?
 
@@ -27,7 +27,7 @@ Agent Toolkit's former Electron Desktop (`apps/desktop/`) and Swarm v1 execution
 ### How long does setup take?
 
 - **First-time setup**: ~5 minutes (clone + `scripts/workspace-init.sh`)
-- **With agentic-workstation skills**: ~15 minutes (includes skill installation)
+- **With `agent-toolkit` skills**: ~15 minutes (includes skill installation via `agent-toolkit install` or `dots-ai-toolkits-sync`)
 - **With loop scheduling**: ~20 minutes (includes systemd/launchd config)
 
 ---

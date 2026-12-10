@@ -152,7 +152,7 @@ I want to add a --name flag to hello.py that prints "Hello, <name>!".
 Plan the implementation before writing code.
 ```
 
-The AI should respond with a plan. If you have agentic-workstation skills installed, tell it:
+The AI should respond with a plan. If you have `agent-toolkit` skills/agents installed, tell it:
 
 ```text
 Delegate to the planner subagent for this feature.
@@ -227,7 +227,7 @@ The AI should recall:
 
 ### Step 14: Queue a background review (optional)
 
-If you have agentic-workstation's dev companion:
+If you want an automated background review via `agent-toolkit`:
 
 ```bash
 agent-toolkit devcompanion queue hello-harness --template code-review

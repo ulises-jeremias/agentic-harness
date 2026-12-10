@@ -11,7 +11,7 @@
 
 | Layer / Component | Repository | Role |
 |-------------------|------------|------|
-| **L1 — Machine** | [`ulises-jeremias/agentic-workstation`](https://github.com/ulises-jeremias/agentic-workstation) | Machine provisioning: chezmoi, shell, packages, LLM policy |
+| **L1 — Machine** | [`ulises-jeremias/dotfiles`](https://github.com/ulises-jeremias/dotfiles) / [`HorneroOS`](https://github.com/HorneroOS) | Machine provisioning: chezmoi, shell, packages, `dots-ai-toolkits-sync` |
 | **L1.5 — Toolkit** | [`ulises-jeremias/agent-toolkit`](https://github.com/ulises-jeremias/agent-toolkit) | Portable skills, agent definitions, MCP templates, packs, loops, Goal v1/v2 schemas, blinded evals, native V CLI (`v1.51.1+`) |
 | **Runtime — Veasel** | [`veasel-labs/veasel`](https://github.com/veasel-labs/veasel) | Canonical local V runtime: TUI (SolidJS + OpenTUI) and Desktop (Focus, optional World, Library) |
 | **Marketplace** | [`veasel-labs/agent-toolkit`](https://github.com/veasel-labs/agent-toolkit) | Official curated plugin catalog (manifests and provenance only, no separate runtime) |
@@ -228,6 +228,6 @@ Each stage works independently. You can use context engineering without loops; a
 | **agent-toolkit (L1.5)** | Skills, agents, loop/queue/memory/goal/project CLIs | Native V binary (`agent-toolkit`) |
 | **veasel (Runtime)** | TUI (SolidJS + OpenTUI), Desktop (Focus, optional World, Library) | `veasel-labs/veasel` |
 | **veasel-labs/agent-toolkit** | Official curated plugin marketplace | Registry manifests + provenance |
-| **agentic-workstation (L1)** | Machine provisioning, dotfiles, LLM policy | Infrastructure Layer |
+| **dotfiles (L1)** | Machine provisioning, chezmoi, packages, `dots-ai-toolkits-sync` | `ulises-jeremias/dotfiles` |
 | **GitHub / GitLab** | Repositories, PRs, MRs, issues | Via `gh` / `glab` + `agent-toolkit project` |
 | **systemd / launchd** | Loop scheduling | OS-level timer units / plists |

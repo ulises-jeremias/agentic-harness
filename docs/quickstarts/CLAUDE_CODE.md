@@ -57,7 +57,7 @@ claude
 | File | Purpose |
 |------|---------|
 | `CLAUDE.md` | Symlink to AGENTS.md — routing table |
-| `~/.claude/CLAUDE.md` | Global Claude instructions (set by agentic-workstation) |
+| `~/.claude/CLAUDE.md` | Global Claude instructions (managed by `agent-toolkit` / `dotfiles`) |
 | `~/.claude/settings.json` | Claude Code settings |
 
 ## Verify It Works
@@ -69,4 +69,4 @@ It should respond with the active persona constraints and pack context.
 ## Troubleshooting
 
 - **"AGENTS.md not found"**: Make sure you're in `~/.ai-workspace` when starting Claude
-- **"No skills available"**: Install agentic-workstation skills: `curl -fsSL https://github.com/ulises-jeremias/agentic-workstation/releases/latest/download/install-skills.sh | bash`
+- **"No skills available"**: Install `agent-toolkit` plugins via `claude plugin marketplace add ulises-jeremias/agent-toolkit` or run `dots-ai-toolkits-sync` (from `ulises-jeremias/dotfiles`)

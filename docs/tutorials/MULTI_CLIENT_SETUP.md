@@ -28,10 +28,10 @@ Each client has different tools, credentials, and compliance requirements. The h
 Create env files for each client:
 
 ```bash
-mkdir -p ~/.config/agentic-workstation/env.d
+mkdir -p ~/.config/agent-toolkit/env.d
 ```
 
-**`~/.config/agentic-workstation/env.d/acme.env`**:
+**`~/.config/agent-toolkit/env.d/acme.env`**:
 
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-acme-..."
@@ -40,7 +40,7 @@ export JIRA_EMAIL="dev@acme.com"
 export JIRA_URL="https://acme.atlassian.net"
 ```
 
-**`~/.config/agentic-workstation/env.d/startupx.env`**:
+**`~/.config/agent-toolkit/env.d/startupx.env`**:
 
 ```bash
 export OPENAI_API_KEY="sk-startupx-..."
@@ -48,7 +48,7 @@ export CLICKUP_API_TOKEN="pk_..."
 export CLICKUP_TEAM_ID="..."
 ```
 
-**`~/.config/agentic-workstation/env.d/agency.env`**:
+**`~/.config/agent-toolkit/env.d/agency.env`**:
 
 ```bash
 # Uses default gh auth — no extra env needed
@@ -160,7 +160,7 @@ env_file: agency.env
 
 ```bash
 # Load Acme credentials
-source ~/.config/agentic-workstation/env.d/acme.env
+source ~/.config/agent-toolkit/env.d/acme.env
 
 # Load Acme context
 agent-toolkit workspace load --pack packs/acme-corp.yaml
@@ -190,7 +190,7 @@ The AI uses the Jira skill with ACME project context — it won't accidentally q
 
 ```bash
 # Switch credentials
-source ~/.config/agentic-workstation/env.d/startupx.env
+source ~/.config/agent-toolkit/env.d/startupx.env
 
 # Switch context
 agent-toolkit workspace load --pack packs/startup-x.yaml
@@ -201,7 +201,7 @@ The AI now sees Startup X's repos, ClickUp space, and TypeScript conventions. Ac
 ### Afternoon: Agency (internal)
 
 ```bash
-source ~/.config/agentic-workstation/env.d/agency.env
+source ~/.config/agent-toolkit/env.d/agency.env
 agent-toolkit workspace load --pack packs/agency.yaml
 ```
 
@@ -278,7 +278,7 @@ Each loop must be configured to source the correct env file before execution. Ed
 
 ```ini
 [Service]
-EnvironmentFile=%h/.config/agentic-workstation/env.d/acme.env
+EnvironmentFile=%h/.config/agent-toolkit/env.d/acme.env
 ExecStart=%h/.ai-workspace/agent-toolkit loop run acme/daily-triage
 ```
 

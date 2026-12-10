@@ -119,7 +119,7 @@ cat loops/pr-babysitter/plan.md
 - **Status**: Reviewed 2 hours ago — skipping
 
 ## Verifier Notes
-- PR #145: `agentic-workstation-code-reviewer` confirmed no security issues
+- PR #145: `agent-toolkit-code-reviewer` confirmed no security issues
 - No escalations needed
 ```text
 

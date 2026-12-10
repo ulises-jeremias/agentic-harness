@@ -12,8 +12,8 @@ Shared terminology for the Three-Tier Ecosystem, Veasel Code runtime, and `agent
 **agentic-harness**
 : The L3 persistent reference workspace (`my-ai-workspace` pattern) storing `projects/`, `knowledge/`, `personas/`, `packs/`, `people/`, `loops/`, and `goals/`. Consumes capabilities and CLIs from `agent-toolkit` (`v1.51.1+`) and does not ship a runtime.
 
-**agentic-workstation**
-: The L1 machine provisioning repository (chezmoi, shell, packages, LLM policy, dotfiles).
+**dotfiles**
+: The L1 machine provisioning repository (`ulises-jeremias/dotfiles`) managing chezmoi configs, shell/OS packages, and native plugin sync (`dots-ai-toolkits-sync`) — superseding the archived `agentic-workstation` repository.
 
 **agent-toolkit**
 : The L1.5 capability layer (`v1.51.1+`): portable skills, agent definitions, MCP templates, solution packs, loop templates, Goal v1/v2 schemas, blinded evaluation harness (`run-blinded-eval.py`), and native V CLI.

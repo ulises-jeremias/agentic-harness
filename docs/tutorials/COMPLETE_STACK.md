@@ -1,4 +1,4 @@
-# The Complete Stack — agentic-workstation + agent-toolkit + agentic-harness
+# The Complete Stack — dotfiles + agent-toolkit + veasel + agentic-harness
 
 > **Architecture reference:** this is an older walkthrough. Check each
 > repository's current README and the Agent Toolkit guides before executing
@@ -14,7 +14,7 @@ Integrated tutorial: how the three layers of the Personal DX Stack work together
 
 | Layer | Repository | What it provides |
 |-------|-----------|-----------------|
-| **L1 — Infrastructure** | **agentic-workstation** | Machine provisioning, dotfiles, LLM policy |
+| **L1 — Infrastructure** | **dotfiles** (`ulises-jeremias/dotfiles`) | Machine provisioning, chezmoi, packages, `dots-ai-toolkits-sync` |
 | **L1.5 — Capability** | **agent-toolkit** (`v1.51.1+`) | Skills, agents, MCP, Goal v1/v2, blinded evals, native V CLI |
 | **Runtime** | **veasel** (`veasel-labs/veasel`) | Local V runtime: TUI (SolidJS + OpenTUI) and Desktop (Focus, optional World, Library) |
 | **L3 — Workspace** | **agentic-harness** | Persistent workspace: memory, persona bindings, packs, people, loops, goals |
@@ -27,13 +27,13 @@ You can use the Capability Layer alone (skills without persistent memory). You c
 
 ## Part 1: Setup the Foundation (30 min)
 
-### Install the workstation (Infrastructure Layer)
+### Install the machine & capability layers (L1 / L1.5)
 
-Skills-only (fastest):
+Capabilities CLI only (fastest):
 
 ```bash
 
-curl -fsSL https://github.com/ulises-jeremias/agentic-workstation/releases/latest/download/install-skills.sh | bash
+uv tool install 'agent-toolkit-cli>=1.11.0' && agent-toolkit install --dry-run
 
 ```
 
@@ -41,7 +41,7 @@ Or full workstation with dotfiles:
 
 ```bash
 
-chezmoi init --apply ulises-jeremias/agentic-workstation
+chezmoi init --apply ulises-jeremias/dotfiles
 
 ```
 
@@ -49,16 +49,16 @@ Verify:
 
 ```bash
 
-dots-doctor
+agent-toolkit doctor && dots-ai-toolkits-sync --dry-run
 
 ```
 
 ```text
 
-Skills: 52 bundled
-Agents: 13 configured
-MCP templates: 6
-CLI tools: dots-doctor, dots-skills, dots-devcompanion, dots-mcp, dots-loop
+Skills: 100+ portable skills
+Agents: configured per host tool
+MCP templates: wired via agent-toolkit / dotfiles
+CLI tools: agent-toolkit, veasel, dots-ai-toolkits-sync, dots-creative-doctor
 
 ```
 
@@ -365,7 +365,7 @@ The AI remembers everything from yesterday. No repetition needed.
 
 ```text
 
-agentic-workstation               agent-toolkit                 agentic-harness              hello-stack
+dotfiles (L1)                     agent-toolkit (L1.5)          agentic-harness (L3)         hello-stack (App)
 (Infrastructure)                  (Capability)                  (Workspace)                  (Application)
 ┌─────────────────────┐          ┌─────────────────────┐       ┌─────────────────────┐      ┌──────────────────┐
 │ dotfiles / shell     │          │ 52 skills            │       │ knowledge/           │      │ AGENTS.md        │
