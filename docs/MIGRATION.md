@@ -216,7 +216,7 @@ If you use chezmoi for dotfiles:
 
 1. Keep your chezmoi repo as-is
 2. Install agentic-harness alongside (separate directory)
-3. Optionally: replace chezmoi with agentic-workstation for AI-native features
+3. Optionally: adopt `ulises-jeremias/dotfiles` + `agent-toolkit` for AI-native provisioning and plugin sync (`dots-ai-toolkits-sync`)
 
 **Conflicts to watch**: `.gitconfig`, `.zshrc`, `.bashrc` — the harness doesn't manage dotfiles, so no conflicts.
 

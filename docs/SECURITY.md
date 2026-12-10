@@ -8,13 +8,13 @@
 
 ### Environment variables
 
-API keys and tokens live in `~/.config/agentic-workstation/env.d/<client>.env` and load via `dots-loadenv` (from `agentic-workstation`). These files are:
+API keys and tokens live outside the git repository in per-engagement env files (for example `~/.config/agent-toolkit/env.d/<client>.env`) and are sourced into the shell environment. These files are:
 
 - **Outside the harness repository**: never git-tracked
 - **Sourced per session**: loaded into the shell environment only
 - **Per-client**: isolated per engagement to prevent cross-contamination
 
-Example env file (`~/.config/agentic-workstation/env.d/acme.env`):
+Example env file (`~/.config/agent-toolkit/env.d/acme.env`):
 
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-..."
@@ -32,7 +32,7 @@ The harness `.gitignore` blocks accidental credential commits:
 | Pattern | Protects |
 |---------|----------|
 | `.env` / `.env.*` | Local environment files |
-| `env.d/` | Agentic-workstation env directory |
+| `env.d/` | Local environment credential directory |
 | `*.log` / `*.tmp` | Temporary logs and session output |
 | `repos/` / `projects/` | Cloned repositories |
 | `*.key` / `*.pem` / `*.p12` | Private keys and certificates |
@@ -136,7 +136,7 @@ Scheduled loops inherit their execution environment from the service definition:
 
 ```ini
 [Service]
-EnvironmentFile=%h/.config/agentic-workstation/env.d/acme.env
+EnvironmentFile=%h/.config/agent-toolkit/env.d/acme.env
 ExecStart=/usr/local/bin/agent-toolkit loop run daily-triage
 ```
 

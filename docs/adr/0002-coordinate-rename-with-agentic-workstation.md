@@ -1,6 +1,8 @@
 # ADR 0002: Coordinate rename with agentic-workstation
 
-**Status**: Accepted
+> **Historical note:** Preserved as an immutable historical record. `ulises-jeremias/agentic-workstation` is now archived; active L1 machine provisioning lives in [`ulises-jeremias/dotfiles`](https://github.com/ulises-jeremias/dotfiles), portable capabilities live in [`ulises-jeremias/agent-toolkit`](https://github.com/ulises-jeremias/agent-toolkit), and interactive sessions run in [`veasel-labs/veasel`](https://github.com/veasel-labs/veasel).
+
+**Status**: Accepted (superseded by L1 `dotfiles` / L1.5 `agent-toolkit` / Veasel runtime split)
 
 ## Context
 

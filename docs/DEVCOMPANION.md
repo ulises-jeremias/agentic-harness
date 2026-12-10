@@ -29,16 +29,16 @@ Override with `HARNESS_DC_HOME` env var.
 
 | Priority | Runner | When available |
 |----------|--------|----------------|
-| 1 | **agentic-workstation runner** | `HARNESS_RUNNER_DIR` set; multi-provider LLM with policy enforcement |
+| 1 | **Configured runner (`HARNESS_RUNNER_DIR` / `agent-toolkit`)** | `HARNESS_RUNNER_DIR` set or `agent-toolkit` CLI provider configured; multi-provider LLM with policy enforcement |
 | 2 | **`claude --print`** (Claude Code CLI) | `claude` in `PATH`; works out of the box for Claude Code users |
 | 3 | **Skeleton plan** | Always; writes a `plan.md` stub, no AI execution |
 
 **Claude Code users**: no extra setup needed — `run-once` finds `claude` automatically.
 
-**For multi-provider support** (agentic-workstation):
+**For multi-provider support** (custom `HARNESS_RUNNER_DIR` runner):
 
 ```bash
-export HARNESS_RUNNER_DIR="$HOME/.local/share/agentic-workstation/dev-companion/runner"
+export HARNESS_RUNNER_DIR="$HOME/.local/share/agent-toolkit/dev-companion/runner"
 ```
 
 ---
@@ -185,9 +185,8 @@ agent-toolkit devcompanion run-once
 
 ## LLM provider order and policy
 
-When `dots_ai_devcompanion_runner` is available, it picks a provider through an
-**explicit policy layer** (see
-[`agentic-workstation/docs/DEV_COMPANION_LLM.md`](https://github.com/ulises-jeremias/agentic-workstation/blob/main/docs/DEV_COMPANION_LLM.md)).
+When a multi-provider runner or `agent-toolkit devcompanion` policy is active, it picks a provider through an
+**explicit policy layer** (configured via `DOTS_AI_DEVCOMPANION_LLM_*` or pack `devcompanion.llm` blocks).
 By default the order is:
 
 1. **opencode** (local, free)
@@ -209,7 +208,7 @@ export ANTHROPIC_API_KEY="<from client secret store>"
 export DOTS_AI_DEVCOMPANION_LLM_ALLOWLIST="anthropic"
 export DOTS_AI_DEVCOMPANION_LLM_STRICT="1"
 
-dots-devcompanion llm-status         # verify, never invokes the model
+agent-toolkit devcompanion status           # verify policy, never invokes the model
 agent-toolkit devcompanion run-once         # honors the same env vars
 ```
 
@@ -226,9 +225,8 @@ job can never widen the global allowlist):
 ```
 
 For Cursor/Copilot-only engagements there is no headless adapter today; use
-`run-once --no-llm` (skeleton plan + IDE-driven execution). See
-[`agentic-workstation/docs/DEV_COMPANION_LLM.md`](https://github.com/ulises-jeremias/agentic-workstation/blob/main/docs/DEV_COMPANION_LLM.md)
-for the full reference.
+`run-once --no-llm` (skeleton plan + IDE-driven execution). See `AGENTS.md`
+for the workspace-level LLM policy checklist.
 
 ---
 
@@ -237,7 +235,7 @@ for the full reference.
 | Variable | Purpose |
 |----------|---------|
 | `HARNESS_DC_HOME` | Override queue home directory |
-| `HARNESS_RUNNER_DIR` | Path to the workstation runner (set to `~/.local/share/agentic-workstation/dev-companion/runner` when both are installed) |
+| `HARNESS_RUNNER_DIR` | Path to an optional multi-provider runner directory (when configured) |
 | `ANTHROPIC_API_KEY` | Enable Anthropic LLM provider |
 | `OPENAI_API_KEY` | Enable OpenAI LLM provider |
 | `DOTS_AI_DEVCOMPANION_LLM_ALLOWLIST` | Comma-separated providers allowed (ordered) |
@@ -245,7 +243,7 @@ for the full reference.
 | `DOTS_AI_DEVCOMPANION_LLM_PINNED_PROVIDER` | Force a single provider |
 | `DOTS_AI_DEVCOMPANION_LLM_PINNED_MODEL` | Override the pinned provider's default model |
 | `DOTS_AI_DEVCOMPANION_LLM_STRICT` | `1`/`true` → fail closed when no allowed provider is available |
-| `DOTS_AI_DEVCOMPANION_LLM_CONFIG` | Override the policy file path (`~/.config/agentic-workstation/devcompanion-llm.json` by default) |
+| `DOTS_AI_DEVCOMPANION_LLM_CONFIG` | Override the policy file path (`~/.config/agent-toolkit/devcompanion-llm.json` by default) |
 
 ---
 

@@ -64,4 +64,4 @@ Ask opencode: "What workspace context is loaded?"
 ## Troubleshooting
 
 - **"CLAUDE.md symlink broken"**: Run `bash scripts/workspace-init.sh` to recreate symlinks
-- **"Skills not found"**: Install agentic-workstation skills for skill delegation support
+- **"Skills not found"**: Install `agent-toolkit` skills via `agent-toolkit install --tools opencode` (or `dots-ai-toolkits-sync` from `ulises-jeremias/dotfiles`)
