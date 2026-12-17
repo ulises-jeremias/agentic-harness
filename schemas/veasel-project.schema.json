@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ulises-jeremias/agentic-harness/main/schemas/veasel-project.schema.json",
+  "title": "Veasel Project Worktree Configuration",
+  "description": "Optional repo-local configuration read by Veasel when creating isolated Git worktrees.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "setup": {
+      "type": "array",
+      "description": "Shell commands executed sequentially in a newly created worktree.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "copy_files": {
+      "type": "array",
+      "description": "Repo-relative untracked or gitignored files to copy from the primary checkout into each new worktree (.worktreeinclude-style).",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "memory_file": {
+      "type": "string",
+      "description": "Optional repo-relative path to a human-curated project memory file.",
+      "minLength": 1
+    }
+  }
+}
