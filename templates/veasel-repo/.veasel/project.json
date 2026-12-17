@@ -1,0 +1,9 @@
+{
+  "setup": [
+    "echo \"Worktree ready: $(pwd)\""
+  ],
+  "copy_files": [
+    ".env.local"
+  ],
+  "memory_file": ".veasel/memory.md"
+}

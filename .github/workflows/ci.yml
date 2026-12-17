@@ -16,9 +16,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-          # This repo is not a Python package and intentionally does not carry
-          # requirements.txt/pyproject.toml. `cache: pip` fails hard when no
-          # dependency manifest is present, so we keep setup-python simple here.
 
       - name: Install pre-commit
         run: pip install --upgrade pre-commit
@@ -48,7 +45,7 @@ jobs:
       - name: Install dependencies
         run: pip install jsonschema PyYAML
 
-      - name: Validate packs, job templates, and personas
+      - name: Validate Veasel repo starter schemas
         run: bash scripts/validate-context.sh
 
   pytest:
@@ -61,16 +58,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pytest
-        run: pip install pytest
-
-      - name: Install agent-toolkit CLI (tests exercise the real binary)
-        run: |
-          curl -fsSL -o /tmp/agent-toolkit \
-            https://github.com/ulises-jeremias/agent-toolkit/releases/latest/download/agent-toolkit-linux-x86_64
-          chmod +x /tmp/agent-toolkit
-          sudo install -m 0755 /tmp/agent-toolkit /usr/local/bin/agent-toolkit
-          agent-toolkit version
+      - name: Install test dependencies
+        run: pip install pytest jsonschema
 
       - name: Run pytest
         run: pytest tests/ -v

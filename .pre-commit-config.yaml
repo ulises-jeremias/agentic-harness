@@ -21,16 +21,9 @@ repos:
   - repo: local
     hooks:
       - id: validate-context
-        name: Validate context schemas (packs, jobs, personas, people)
+        name: Validate Veasel starter schemas
         language: python
         additional_dependencies: [jsonschema, PyYAML]
         entry: bash scripts/validate-context.sh
         pass_filenames: false
-        files: "^(packs/|templates/jobs/|personas/|people/|schemas/)"
-
-  # shellcheck disabled - bin/* are Python scripts, not shell scripts
-  # - repo: https://github.com/shellcheck-py/shellcheck-py
-  #   rev: v0.10.0.1
-  #   hooks:
-  #     - id: shellcheck
-  #       files: "^bin/.*\\.sh$"
+        files: "^(templates/veasel-repo/|schemas/)"

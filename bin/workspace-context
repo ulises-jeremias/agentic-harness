@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# Thin wrapper — delegates to agent-toolkit workspace context
-# Install: pip install agent-toolkit-cli
-exec agent-toolkit workspace context "$@"
